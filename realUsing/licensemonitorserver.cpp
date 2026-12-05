@@ -260,8 +260,6 @@ void LicenseMonitorServer::sendHttpResponse(QTcpSocket* socket, int statusCode, 
 	response.append(body.toUtf8());
 
 	socket->write(response);
-	//socket->flush();
- //   socket->disconnectFromHost();  
 }
 
 void LicenseMonitorServer::sendResponse(QTcpSocket* socket, const QString& body)

@@ -61,10 +61,8 @@ void ConcurrencyChart::paintEvent(QPaintEvent* event)
         if (!allStates.contains(licId)) continue;
         const auto& state = allStates[licId];
 
-        // 关键点：Y 坐标由 rowIndex 决定，不再由 Map 的遍历顺序决定
         int y = startY + rowIndex * rowH;
 
-        // --- 开始绘制这一行 ---
         p.setPen(Qt::black);
         QRect textRect(10, y, leftMargin - 35, rowH); 
         p.drawText(textRect, Qt::AlignRight | Qt::AlignVCenter, state.displayName);
@@ -96,22 +94,21 @@ void ConcurrencyChart::paintEvent(QPaintEvent* event)
         if (m_isActiveDay) {
             p.save();
 
-            // 1. 定义勋章区域 (位于右侧页边距内)
+            // 合格区域
             QRect badgeRect(width() - 120, 5, 120, 32);
 
-            // 2. 绘制半透明背景
+            // 背景
             p.setPen(Qt::NoPen);
             p.setBrush(QColor(46, 204, 113, 220)); // 鲜绿色
             p.drawRoundedRect(badgeRect, 4, 4);
 
-            // 3. 绘制文字
+            // 绘制文字
             p.setPen(Qt::white);
             QFont font = p.font();
             font.setBold(true);
             font.setPointSize(11);
             p.setFont(font);
 
-            // 勾选符号 + 文本
             QString text = QChar(0x2714) + QStringLiteral("活跃日");
             p.drawText(badgeRect, Qt::AlignCenter, text);
 
@@ -139,17 +136,17 @@ int ConcurrencyChart::timeToX(qint64 timestamp, int chartWidth) {
     int margin = 180;
     //int chartWidth = this->width() - margin - 50; 
     
-    // 1. 获取该时间戳对应当天的具体时间
+    // 获取该时间戳对应当天的具体时间
     QDateTime dateTime = QDateTime::fromSecsSinceEpoch(timestamp);
     QTime time = dateTime.time();
     
-    // 2. 计算从今天凌晨 00:00:00 开始经过的总秒数
+    // 计算从今天凌晨 00:00:00 开始经过的总秒数
     int secondsSinceMidnight = time.hour() * 3600 + time.minute() * 60 + time.second();
     
-    // 3. 一整天总共有 86400 秒 (24 * 3600)
+    // 一整天总共有 86400 秒 (24 * 3600)
     int totalSecondsInDay = 86400;
     
-    // 4. 计算比例并映射到像素
+    // 计算比例并映射到像素
     double ratio = static_cast<double>(secondsSinceMidnight) / totalSecondsInDay;
     
     return margin + static_cast<int>(ratio * chartWidth);
@@ -157,22 +154,21 @@ int ConcurrencyChart::timeToX(qint64 timestamp, int chartWidth) {
 
 void ConcurrencyChart::mouseMoveEvent(QMouseEvent* event)
 {
-    // 1. 安全检查
     if (!m_rowMapping || m_rowMapping->isEmpty()) return;
 
     auto allStates = MonitorDataManager::instance()->getAllStates();
 
-    // --- 核心修改：定义与 paintEvent 完全一致的布局常量 ---
+    // 定义与 paintEvent 完全一致的布局常量
     const int leftMargin = 180;
     const int rowH = 40;
     const int startY = 40;
-    // 必须减去 150，确保与绘图区域宽度 100% 对齐
+    // 减去150，确保与绘图区域宽度 100% 对齐
     const int chartW = this->width() - leftMargin - 150;
 
     bool found = false;
     static qint64 lastHitTime = -1;
 
-    // 2. 遍历映射表
+    // 遍历映射表
     QMapIterator<QString, int> it(*m_rowMapping);
     while (it.hasNext()) {
         it.next();
@@ -190,9 +186,8 @@ void ConcurrencyChart::mouseMoveEvent(QMouseEvent* event)
             continue;
         }
 
-        // 3. 检测该行内的每一个红点
+        // 检测该行内的每一个红点
         for (const auto& op : state.current2hOps) {
-            // --- 核心修改：传递 chartW 参数 ---
             int centerX = timeToX(op.time, chartW);
 
             // 边界检查：如果该点由于时间原因被裁剪到了绘图区之外，则不触发提示

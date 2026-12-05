@@ -377,7 +377,8 @@ void MainWindow::initUi()
 
 void MainWindow::initSignalsSlot()
 {
-    // 通信层 -> 逻辑处理层 (数据输入) ---
+    // 通信层 -> 逻辑处理层 (数据输入)
+    // 心跳/关键操作/导出数据/下线/达标/数据变化等信号
     connect(tcpServer, &LicenseMonitorServer::heartBeatReceived,
             MonitorDataManager::instance(), &MonitorDataManager::handleHeartbeat);
     connect(tcpServer, &LicenseMonitorServer::operationReceived,
