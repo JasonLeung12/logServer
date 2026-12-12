@@ -33,7 +33,6 @@ MainWindow::MainWindow(QWidget *parent)
     setWindowTitle(QStringLiteral("License使用实时统计系统  V%1").arg(DatabaseManager::instance()->getVersionNum()));
     stack = new QStackedWidget(this);
     initUi();
-
     tcpServer = new LicenseMonitorServer(this);
     initSignalsSlot();
 
@@ -49,7 +48,7 @@ MainWindow::MainWindow(QWidget *parent)
         
         if(!m_idToRowMap.contains(cid)) {
             int row = durationTable->rowCount();
-            durationTable->insertRow(row);
+            durationTable->insertRow(row); 
             
             // 设置侧边栏显示白名单里的【计算机名】
             durationTable->setVerticalHeaderItem(row, new QTableWidgetItem(client.name));
@@ -66,7 +65,11 @@ MainWindow::MainWindow(QWidget *parent)
             MonitorDataManager::instance()->loadHistoryToState(cid, QDate::currentDate());
         }
     }
-
+    if (m_idToRowMap.size() != 0)
+    {
+        auto ip = DatabaseManager::instance()->getIpByName(m_idToRowMap.keys().at(0));
+        lineLicense->setText(DatabaseManager::instance()->getIpByName(m_idToRowMap.keys().at(0)));
+    }
     // 加载当前日期（今天）的视图
     this->loadHistoryDataToUI(QDate::currentDate());
     quint16 listenPort = DatabaseManager::instance()->getServerPort();
@@ -102,7 +105,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_trayIcon->setContextMenu(m_trayMenu);
     m_trayIcon->show(); 
     connect(m_trayIcon, &QSystemTrayIcon::activated, this, &MainWindow::onTrayIconActivated);
-
+   
     MonitorDataManager::instance()->auditDayConcurrency(QDate::currentDate());
 }
 
@@ -120,7 +123,37 @@ void MainWindow::initUi()
     QVBoxLayout* leftLayout = new QVBoxLayout();
     buttonRealTime = new QPushButton(QStringLiteral("实时数据"), this);
     buttonHistory = new QPushButton(QStringLiteral("历史数据"), this);
-    buttonExport = new QPushButton(QStringLiteral("导出数据"), this);
+    buttonExport = new QPushButton(QStringLiteral("导出验收数据"), this);
+
+    buttonOperatorExport = new QPushButton(QStringLiteral("导出操作数据"), this);
+    exportStartEdit = new QDateEdit(QDate::currentDate().addDays(-1));
+    exportEndEdit = new QDateEdit(QDate::currentDate());
+    connect(exportStartEdit, &QDateEdit::dateChanged, this, [this](const QDate& date) {
+        exportEndEdit->setMinimumDate(date);
+        });
+
+    connect(exportEndEdit, &QDateEdit::dateChanged, this, [this](const QDate& date) {
+        exportStartEdit->setMaximumDate(date);
+        });
+    exportStartEdit->setMaximumDate(exportEndEdit->date());
+    exportEndEdit->setMinimumDate(exportStartEdit->date());
+
+    QHBoxLayout* timeHLayout = new QHBoxLayout();
+    timeHLayout->addWidget(new QLabel(QStringLiteral("起始日期")));
+    timeHLayout->addWidget(exportStartEdit);
+    timeHLayout->addWidget(new QLabel(QStringLiteral("中止日期")));
+    timeHLayout->addWidget(exportEndEdit);
+    QLabel* labelLicense = new QLabel(QStringLiteral("客户端ip"));
+    lineLicense = new QLineEdit();
+
+    QHBoxLayout* licenseHLayout = new QHBoxLayout();
+    licenseHLayout->addWidget(labelLicense);
+    licenseHLayout->addWidget(lineLicense);
+
+    QVBoxLayout* licenseVLayout = new QVBoxLayout();
+    licenseVLayout->addLayout(timeHLayout);
+    licenseVLayout->addLayout(licenseHLayout);
+
     QHBoxLayout* v0 = new QHBoxLayout();
     QLabel* label0 = new QLabel();
     label0->setText(QString(QStringLiteral("许可证数量")));
@@ -139,6 +172,8 @@ void MainWindow::initUi()
     leftLayout->addWidget(buttonRealTime);
     leftLayout->addWidget(buttonHistory);
     leftLayout->addWidget(buttonExport);
+    leftLayout->addLayout(licenseVLayout);
+    leftLayout->addWidget(buttonOperatorExport);
     leftLayout->addLayout(v0);
     leftLayout->addStretch();
 
@@ -384,6 +419,7 @@ void MainWindow::initSignalsSlot()
     connect(tcpServer, &LicenseMonitorServer::operationReceived,
             MonitorDataManager::instance(), &MonitorDataManager::handleOperation);
     connect(buttonExport, &QPushButton::clicked, this, &MainWindow::on_buttonExport_clicked);
+    connect(buttonOperatorExport, &QPushButton::clicked, this, &MainWindow::on_buttonOperatorExport_clicked);
     // 连接服务器的断开信号到逻辑层的下线处理
     connect(tcpServer, &LicenseMonitorServer::clientStatusChanged, 
             MonitorDataManager::instance(), [this](QString id, bool online){
@@ -661,6 +697,47 @@ void MainWindow::on_buttonExport_clicked() {
 
     QMessageBox::information(this, QStringLiteral("导出成功"),
                              QString(QStringLiteral("验收报告已生成至：\n%1\n\n该文件包含所有 License 的真用记录，可直接作为验收凭证。")).arg(fileName));
+}
+void MainWindow::on_buttonOperatorExport_clicked() {
+    // 弹出文件保存对话框
+    QString defaultName = QString(QStringLiteral("关键操作数据.csv"));
+
+    QString fileName = QFileDialog::getSaveFileName(this,
+        QStringLiteral("关键操作数据"),
+        defaultName,
+        QStringLiteral("CSV文件 (*.csv);;所有文件 (*)"));
+
+    if (fileName.isEmpty()) return;
+
+    QFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        QMessageBox::critical(this, QStringLiteral("错误"), QStringLiteral("无法创建文件，请检查是否有写入权限。"));
+        return;
+    }
+
+    QTextStream out(&file);
+    out.setGenerateByteOrderMark(true);
+    out.setCodec("UTF-8");
+
+    // 写入表头
+    out << QStringLiteral("许可证ID,时间,关键操作\n");
+    
+    QList<QStringList> exportData = DatabaseManager::instance()->getExportExportData(DatabaseManager::instance()->getNameByIp(lineLicense->text()), exportStartEdit->date(), exportEndEdit->date());
+
+    if (exportData.isEmpty()) {
+        QMessageBox::warning(this, QStringLiteral("提示"), QStringLiteral("数据库中暂无统计数据。"));
+        file.close();
+        return;
+    }
+
+    for (const QStringList &rowData : exportData) {
+        out << rowData.join(",") << "\n";
+    }
+
+    file.close();
+
+    QMessageBox::information(this, QStringLiteral("导出成功"),
+                             QString(QStringLiteral("操作数据已生成至：\n%1。")).arg(fileName));
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)

@@ -56,6 +56,7 @@ protected:
 
 private Q_SLOTS:
     void on_buttonExport_clicked();
+    void on_buttonOperatorExport_clicked();
     void onTrayIconActivated(QSystemTrayIcon::ActivationReason reason);
     void forceQuit();
 
@@ -65,6 +66,13 @@ private:
     QPushButton* buttonRealTime;//实时数据
     QPushButton* buttonHistory;//历史数据
     QPushButton* buttonExport;//导出数据
+    QPushButton* buttonOperatorExport;//导出操作数据
+    //导出操作数据-起始日期
+    QDateEdit* exportStartEdit;
+    //导出操作数据-终止日期
+    QDateEdit* exportEndEdit;
+    QLineEdit* lineLicense;
+
     QLabel* todayTotalTime;
     QGroupBox* concurrencyBox;
     QGroupBox* durationBox;
@@ -77,9 +85,9 @@ private:
     QTableWidget* activeTimeTable;
 	//验收指标信息栏
     QTextEdit* m_infoText;
-    //起始日期
+    //历史数据-起始日期
     QDateEdit* startEdit;
-    //终止日期
+    //历史数据-终止日期
     QDateEdit* endEdit;
     //周期工作日总数
     QLineEdit* workDaysEdit;
@@ -93,7 +101,7 @@ private:
 
     //TCP服务器
     LicenseMonitorServer* tcpServer;
-    //ip和图标B中该ip的行数
+    //ip和图标B中该ip的行数，表示当前在界面上显示的客户端
     QMap<QString, int> m_idToRowMap; 
     QSystemTrayIcon *m_trayIcon;
     QMenu *m_trayMenu;

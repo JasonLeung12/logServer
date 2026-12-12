@@ -30,7 +30,8 @@ bool LicenseMonitorServer::startServer(quint16 port)
 void LicenseMonitorServer::incomingConnection(qintptr socketDescriptor) {
     QTcpSocket* socket = new QTcpSocket(this);
     if (socket->setSocketDescriptor(socketDescriptor)) {
-        connect(socket, &QTcpSocket::readyRead, this, &LicenseMonitorServer::onReadyReadHttp);
+        //connect(socket, &QTcpSocket::readyRead, this, &LicenseMonitorServer::onReadyReadHttp);
+        connect(socket, &QTcpSocket::readyRead, this, &LicenseMonitorServer::onReadyRead);
         connect(socket, &QTcpSocket::disconnected, this, &LicenseMonitorServer::onDisconnected);
 
         m_buffers[socket] = QByteArray();

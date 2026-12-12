@@ -81,6 +81,40 @@ bool DatabaseManager::initDb(const QString& dbName)
     return true;
 }
 
+QString DatabaseManager::getNameByIp(QString licenseId)
+{
+    QSqlQuery q(m_db);
+    q.prepare("SELECT license_id FROM clients WHERE display_name = ?");
+
+    q.addBindValue(licenseId);
+    QString name;
+    if (q.exec())
+    {
+        while (q.next())
+        {
+            name = q.value(0).toString();
+        }
+    }
+    return name;
+}
+
+QString DatabaseManager::getIpByName(QString name)
+{
+    QSqlQuery q(m_db);
+    q.prepare("SELECT display_name FROM clients WHERE license_id = ?");
+
+    q.addBindValue(name);
+    QString ip;
+    if (q.exec())
+    {
+        while (q.next())
+        {
+            ip = q.value(0).toString();
+        }
+    }
+    return ip;
+}
+
 int DatabaseManager::getSystemActiveDaysInRange(QDate start, QDate end) {
     if(!m_db.isOpen()) return 0;
 
@@ -203,6 +237,31 @@ QList<QStringList> DatabaseManager::getExportData() {
             row << q.value(1).toString(); // License ID
             row << q.value(2).toString(); // 有效时长
             row << (q.value(3).toBool() ? QStringLiteral("是") : QStringLiteral("否")); // 是否满足并发达标
+            data.append(row);
+        }
+    }
+    return data;
+}
+
+QList<QStringList> DatabaseManager::getExportExportData(QString licenseId, QDate startTime, QDate endTime) {
+    QList<QStringList> data;
+    QSqlQuery q(m_db);
+    QDateTime startOperatorTime = startTime.startOfDay();
+    QDateTime endOperatorTime = endTime.endOfDay();
+    q.prepare("SELECT a.license_id, a.time, a.op_name "
+              "FROM raw_logs a "
+              "WHERE license_id = ? AND time >= ? AND time < ? AND type = 1 "
+              "ORDER BY time ASC");
+    q.addBindValue(licenseId);
+    q.addBindValue(startOperatorTime.toString("yyyy-MM-dd HH:mm:ss"));
+    q.addBindValue(endOperatorTime.toString("yyyy-MM-dd HH:mm:ss"));
+
+    if (q.exec()) {
+        while (q.next()) {
+            QStringList row;
+            row << q.value(0).toString(); // LicenseID
+            row << q.value(1).toString(); // 日期
+            row << q.value(2).toString(); // 操作名称
             data.append(row);
         }
     }

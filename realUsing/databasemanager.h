@@ -45,8 +45,9 @@ public:
     //记录每日并发判定结果
     void saveConcurrencyVerdict(QDate date, bool success);
 
-    //查询接口
+    //查询客户端的有效使用时长和是否达标的数据接口
     QList<QStringList> getExportData();
+    QList<QStringList> getExportExportData(QString licenseId,QDate startTime, QDate endTime);
 
     //在Client表中增加新的client
     void updateClientName(QString licenseId, const QString &name);
@@ -66,6 +67,12 @@ public:
 
     //重新计算并更新有效时长
     void recalculateDailyUsage(QDate dateStart, QDate dateEnd);
+
+    //根据ip查询计算机名
+    QString getNameByIp(QString licenseId);
+
+    //根据计算机名获取ip
+    QString getIpByName(QString name);
 
 private:
     DatabaseManager();
