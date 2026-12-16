@@ -166,7 +166,7 @@ void MainWindow::initUi()
     calendar = new QCalendarWidget();
     calendar->setMaximumHeight(calendar->sizeHint().height() + 50);
     calendar->setMinimumHeight(calendar->sizeHint().height() + 50);
-    calendar->setFixedWidth(300);
+    //calendar->setFixedWidth(300);
     leftLayout->addWidget(new QLabel(QStringLiteral("历史记录溯源(选定日期)")));
     leftLayout->addWidget(calendar);
     leftLayout->addWidget(buttonRealTime);
