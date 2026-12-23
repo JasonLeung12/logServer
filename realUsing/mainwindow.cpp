@@ -11,6 +11,8 @@
 #include <QAction>
 #include <QApplication>
 #include <QMessageBox>
+#include "xlsxdocument.h"
+#include "xlsxformat.h"
 
 
 
@@ -153,6 +155,9 @@ void MainWindow::initUi()
     QVBoxLayout* licenseVLayout = new QVBoxLayout();
     licenseVLayout->addLayout(timeHLayout);
     licenseVLayout->addLayout(licenseHLayout);
+
+    labelLicense->setVisible(false);
+    lineLicense->setVisible(false);
 
     QHBoxLayout* v0 = new QHBoxLayout();
     QLabel* label0 = new QLabel();
@@ -700,42 +705,132 @@ void MainWindow::on_buttonExport_clicked() {
 }
 void MainWindow::on_buttonOperatorExport_clicked() {
     // 弹出文件保存对话框
-    QString defaultName = QString(QStringLiteral("关键操作数据.csv"));
+    QString defaultName = QString(QStringLiteral("关键操作数据.xlsx"));
 
     QString fileName = QFileDialog::getSaveFileName(this,
         QStringLiteral("关键操作数据"),
         defaultName,
-        QStringLiteral("CSV文件 (*.csv);;所有文件 (*)"));
+        QStringLiteral("xlsx文件 (*.xlsx);;所有文件 (*)"));
 
     if (fileName.isEmpty()) return;
 
-    QFile file(fileName);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        QMessageBox::critical(this, QStringLiteral("错误"), QStringLiteral("无法创建文件，请检查是否有写入权限。"));
-        return;
-    }
+	QXlsx::Document xlsx;
+    QXlsx::Format headerFormat;
+	headerFormat.setFontBold(true);
+	xlsx.addSheet(QStringLiteral("关键操作数据"));
+	headerFormat.setHorizontalAlignment(QXlsx::Format::AlignHCenter);
+	headerFormat.setVerticalAlignment(QXlsx::Format::AlignVCenter);
 
-    QTextStream out(&file);
-    out.setGenerateByteOrderMark(true);
-    out.setCodec("UTF-8");
+	xlsx.write("A1", QStringLiteral("日期"), headerFormat);
+	xlsx.write("B1", QStringLiteral("IP"), headerFormat);
+	xlsx.write("C1", QStringLiteral("操作时间"), headerFormat);
+	xlsx.write("D1", QStringLiteral("关键操作"), headerFormat);
 
-    // 写入表头
-    out << QStringLiteral("许可证ID,时间,关键操作\n");
-    
-    QList<QStringList> exportData = DatabaseManager::instance()->getExportExportData(DatabaseManager::instance()->getNameByIp(lineLicense->text()), exportStartEdit->date(), exportEndEdit->date());
-
-    if (exportData.isEmpty()) {
+    QList<QStringList> exportAllData = DatabaseManager::instance()->getExportDataByTime(exportStartEdit->date(), exportEndEdit->date());
+    xlsx.setColumnWidth(1, 1, exportAllData[0].at(1).toUtf8().size() + 3);
+    xlsx.setColumnWidth(2, 2, exportAllData[0].at(1).toUtf8().size() + 3);
+    xlsx.setColumnWidth(3, 3, exportAllData[0].at(1).toUtf8().size() + 3);
+    xlsx.setColumnWidth(4, 4, exportAllData[0].at(1).toUtf8().size() + 3);
+    if (exportAllData.isEmpty()) {
         QMessageBox::warning(this, QStringLiteral("提示"), QStringLiteral("数据库中暂无统计数据。"));
-        file.close();
         return;
     }
 
-    for (const QStringList &rowData : exportData) {
-        out << rowData.join(",") << "\n";
+    for (int i = 0; i < exportAllData.size(); i++)
+    {
+        const int row = i + 2;
+        const auto& item = exportAllData[i];
+        auto str = QDate::fromString(item.at(1).trimmed().left(10), "yyyy-MM-dd");
+        xlsx.write(row, 1, (QDate::fromString(item.at(1).trimmed().left(10), "yyyy-MM-dd")));//日期
+        xlsx.write(row, 2, item.at(0));//ip
+        xlsx.write(row, 3, item.at(1));//精确时间
+        xlsx.write(row, 4, item.at(2));//关键操作
     }
+    QList<ClientInfo> clients = DatabaseManager::instance()->getAllHistoryClients();
 
-    file.close();
+    for (auto client : clients)
+    {  
+        auto ip = DatabaseManager::instance()->getNameByIp(client.name);
+        QList<QStringList> exportData = DatabaseManager::instance()->getExportDataByIpTime(DatabaseManager::instance()->getNameByIp(client.name), exportStartEdit->date(), exportEndEdit->date());
+        if (exportData.size() == 0)
+        {
+            continue;
+        }
+        xlsx.addSheet(client.name);
+        xlsx.write(1, 1, QStringLiteral("日期"), headerFormat);
+        xlsx.write(1, 2, QStringLiteral("IP"), headerFormat);
+        xlsx.write(1, 3, QStringLiteral("操作时间"), headerFormat);
+        xlsx.write(1, 4, QStringLiteral("关键操作"), headerFormat);
+        xlsx.write(1, 5, QStringLiteral("有效时间"), headerFormat);
+        xlsx.write(1, 6, QStringLiteral("天有效时间"), headerFormat);
+        xlsx.setColumnWidth(1, 1, exportData[0].at(1).toUtf8().size() + 3);
+        xlsx.setColumnWidth(2, 2, exportData[0].at(1).toUtf8().size() + 3);
+        xlsx.setColumnWidth(3, 3, exportData[0].at(1).toUtf8().size() + 3);
+        xlsx.setColumnWidth(4, 4, exportData[0].at(1).toUtf8().size() + 3);
+        xlsx.setColumnWidth(5, 5, exportData[0].at(1).toUtf8().size() + 3);
+        xlsx.setColumnWidth(6, 6, exportData[0].at(1).toUtf8().size() + 3);
+        int currentRowNum = 0;
+        int currentRowNumDay = 0;
+        int halfSlot = 0;
+        QString daySlot;
+		double totalTime = 0.0;
+        for(int i = 0; i < exportData.size(); ++i) {
+            const int row = i + 2;
+            const auto& item = exportData[i];
+            xlsx.write(row, 1, (QDate::fromString(item.at(1).trimmed().left(10), "yyyy-MM-dd")));//日期
+            xlsx.write(row, 2, item.at(0));//ip
+            xlsx.write(row, 3, item.at(1));//精确时间
+            xlsx.write(row, 4, item.at(2));//关键操作
 
+            QDateTime currentTime = QDateTime::fromString(exportData[i].at(1), "yyyy-MM-dd HH:mm:ss");
+            QString currentDay = QDate::fromString(item.at(1).trimmed().left(10), "yyyy-MM-dd").toString();
+            int currentSlot = (currentTime.time().hour() * 60 + currentTime.time().minute()) / 30;
+            if (i == 0)
+            {
+                currentRowNum = row;
+                halfSlot = currentSlot;
+                currentRowNumDay = row;
+				daySlot = currentDay;
+            }
+            else
+            {
+                if (currentDay != daySlot || currentSlot != halfSlot)
+                {
+                    xlsx.write(currentRowNum, 5, 0.5, headerFormat);
+                    totalTime += 0.5;
+                    if (row - 1 > currentRowNum)
+                    {
+                        xlsx.mergeCells(QXlsx::CellRange(currentRowNum, 5, row - 1, 5), headerFormat);
+                    }
+                    currentRowNum = row;
+                    halfSlot = currentSlot;
+                }
+                if (currentDay != daySlot)
+                {
+                    xlsx.write(currentRowNumDay, 6, totalTime, headerFormat);
+                    if (row - 1 > currentRowNumDay)
+                    {
+                        xlsx.mergeCells(QXlsx::CellRange(currentRowNumDay, 6, row - 1, 6), headerFormat);
+                    }
+                    currentRowNumDay = row;
+                    daySlot = currentDay;
+                    totalTime = 0.0;
+                }
+            }
+		}
+        const int lastRow = exportData.size() + 1;
+        xlsx.write(currentRowNum, 5, 0.5, headerFormat);
+        totalTime += 0.5;
+        if (lastRow > currentRowNum) {
+            xlsx.mergeCells(QXlsx::CellRange(currentRowNum, 5, lastRow, 5), headerFormat);
+        }
+
+        xlsx.write(currentRowNumDay, 6, totalTime, headerFormat);
+        if (lastRow > currentRowNumDay) {
+            xlsx.mergeCells(QXlsx::CellRange(currentRowNumDay, 6, lastRow, 6), headerFormat);
+        }
+    }
+	xlsx.saveAs(fileName);
     QMessageBox::information(this, QStringLiteral("导出成功"),
                              QString(QStringLiteral("操作数据已生成至：\n%1。")).arg(fileName));
 }

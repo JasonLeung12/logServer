@@ -243,7 +243,7 @@ QList<QStringList> DatabaseManager::getExportData() {
     return data;
 }
 
-QList<QStringList> DatabaseManager::getExportExportData(QString licenseId, QDate startTime, QDate endTime) {
+QList<QStringList> DatabaseManager::getExportDataByIpTime(QString licenseId, QDate startTime, QDate endTime) {
     QList<QStringList> data;
     QSqlQuery q(m_db);
     QDateTime startOperatorTime = startTime.startOfDay();
@@ -259,7 +259,30 @@ QList<QStringList> DatabaseManager::getExportExportData(QString licenseId, QDate
     if (q.exec()) {
         while (q.next()) {
             QStringList row;
-            row << q.value(0).toString(); // LicenseID
+            row << getIpByName(q.value(0).toString()); // Ip
+            row << q.value(1).toString(); // 日期
+            row << q.value(2).toString(); // 操作名称
+            data.append(row);
+        }
+    }
+    return data;
+}
+QList<QStringList> DatabaseManager::getExportDataByTime(QDate startTime, QDate endTime) {
+    QList<QStringList> data;
+    QSqlQuery q(m_db);
+    QDateTime startOperatorTime = startTime.startOfDay();
+    QDateTime endOperatorTime = endTime.endOfDay();
+    q.prepare("SELECT a.license_id, a.time, a.op_name "
+              "FROM raw_logs a "
+              "WHERE time >= ? AND time < ? AND type = 1 "
+              "ORDER BY time ASC");
+    q.addBindValue(startOperatorTime.toString("yyyy-MM-dd HH:mm:ss"));
+    q.addBindValue(endOperatorTime.toString("yyyy-MM-dd HH:mm:ss"));
+
+    if (q.exec()) {
+        while (q.next()) {
+            QStringList row;
+            row << getIpByName(q.value(0).toString()); // Ip
             row << q.value(1).toString(); // 日期
             row << q.value(2).toString(); // 操作名称
             data.append(row);

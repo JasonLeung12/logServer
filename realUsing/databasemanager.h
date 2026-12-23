@@ -47,7 +47,9 @@ public:
 
     //查询客户端的有效使用时长和是否达标的数据接口
     QList<QStringList> getExportData();
-    QList<QStringList> getExportExportData(QString licenseId,QDate startTime, QDate endTime);
+    //查询某个客户端某个时间段内的操作数据
+    QList<QStringList> getExportDataByIpTime(QString licenseId,QDate startTime, QDate endTime);
+    QList<QStringList> getExportDataByTime(QDate startTime, QDate endTime);
 
     //在Client表中增加新的client
     void updateClientName(QString licenseId, const QString &name);

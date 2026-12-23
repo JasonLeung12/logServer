@@ -13,6 +13,9 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="QXlsx">
+      <UniqueIdentifier>{ae749867-4d15-4d95-a965-ad362a5286e5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="databasemanager.h">
@@ -20,6 +23,147 @@
     </ClInclude>
     <ClInclude Include="resource.h">
       <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxabstractooxmlfile.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxabstractooxmlfile_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxabstractsheet.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxabstractsheet_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcell.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcell_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcellformula.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcellformula_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcelllocation.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcellrange.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcellreference.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxchart.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxchart_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxchartsheet.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxchartsheet_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcolor_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxconditionalformatting.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxconditionalformatting_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcontenttypes_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdatavalidation.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdatavalidation_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdatetype.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdocpropsapp_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdocpropscore_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdocument_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdrawing_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdrawinganchor_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxformat.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxformat_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxglobal.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxmediafile_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxnumformatparser_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxreadsax.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxrelationships_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxrichstring.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxrichstring_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxsharedstrings_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxsimpleooxmlfile_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxstyles_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxtheme_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxutility_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxworkbook.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxworkbook_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxworksheet.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxworksheet_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxzipreader_p.h">
+      <Filter>QXlsx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxzipwriter_p.h">
+      <Filter>QXlsx</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -41,6 +185,108 @@
     <ClCompile Include="main.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxabstractooxmlfile.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxabstractsheet.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcell.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcellformula.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcelllocation.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcellrange.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcellreference.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxchart.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxchartsheet.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcolor.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxconditionalformatting.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcontenttypes.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdatavalidation.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdatetype.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdocpropsapp.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdocpropscore.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdocument.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdrawing.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdrawinganchor.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxformat.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxmediafile.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxnumformatparser.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxreadsax.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxrelationships.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxrichstring.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxsharedstrings.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxsimpleooxmlfile.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxstyles.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxtheme.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxutility.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxworkbook.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxworksheet.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxzipreader.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxzipwriter.cpp">
+      <Filter>QXlsx</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="systemLogger.h">
@@ -57,6 +303,9 @@
     </QtMoc>
     <QtMoc Include="monitormanager.h">
       <Filter>头文件</Filter>
+    </QtMoc>
+    <QtMoc Include="..\QXlsx\QXlsx\header\xlsxdocument.h">
+      <Filter>QXlsx</Filter>
     </QtMoc>
   </ItemGroup>
   <ItemGroup>

@@ -126,7 +126,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <AdditionalIncludeDirectories>C:\Qt\5.15.2\msvc2019_64\include;C:\Qt\5.15.2\msvc2019_64\include\QtCore;C:\Qt\5.15.2\msvc2019_64\include\QtSql;C:\Qt\5.15.2\msvc2019_64\include\QtGui;C:\Qt\5.15.2\msvc2019_64\include\QtWidgets;C:\Qt\5.15.2\msvc2019_64\include\QtNetwork</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Qt\5.15.2\msvc2019_64\include;C:\Qt\5.15.2\msvc2019_64\include\QtCore;C:\Qt\5.15.2\msvc2019_64\include\QtSql;C:\Qt\5.15.2\msvc2019_64\include\QtGui;C:\Qt\5.15.2\msvc2019_64\include\QtWidgets;C:\Qt\5.15.2\msvc2019_64\include\QtNetwork;$(SolutionDir)QXlsx\QXlsx\header;$(QtInstallDir)\include\QtGui\5.15.2\QtGui;$(QtInstallDir)\include\QtGui\5.15.2;$(QtInstallDir)\include\QtCore\5.15.2\QtCore;$(QtInstallDir)\include\QtCore\5.15.2</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -143,7 +143,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <AdditionalIncludeDirectories>C:\Qt\5.15.2\msvc2019_64\include;C:\Qt\5.15.2\msvc2019_64\include\QtCore;C:\Qt\5.15.2\msvc2019_64\include\QtSql;C:\Qt\5.15.2\msvc2019_64\include\QtGui;C:\Qt\5.15.2\msvc2019_64\include\QtWidgets;C:\Qt\5.15.2\msvc2019_64\include\QtNetwork</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Qt\5.15.2\msvc2019_64\include;C:\Qt\5.15.2\msvc2019_64\include\QtCore;C:\Qt\5.15.2\msvc2019_64\include\QtSql;C:\Qt\5.15.2\msvc2019_64\include\QtGui;C:\Qt\5.15.2\msvc2019_64\include\QtWidgets;C:\Qt\5.15.2\msvc2019_64\include\QtNetwork;$(SolutionDir)QXlsx\QXlsx\header;$(QtInstallDir)\include\QtGui\5.15.2\QtGui;$(QtInstallDir)\include\QtGui\5.15.2;$(QtInstallDir)\include\QtCore\5.15.2;$(QtInstallDir)\include\QtCore\5.15.2\QtCore</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -153,6 +153,54 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxabstractooxmlfile.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxabstractooxmlfile_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxabstractsheet.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxabstractsheet_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcell.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcellformula.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcellformula_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcelllocation.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcellrange.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcellreference.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcell_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxchart.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxchartsheet.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxchartsheet_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxchart_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcolor_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxconditionalformatting.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxconditionalformatting_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxcontenttypes_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdatavalidation.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdatavalidation_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdatetype.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdocpropsapp_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdocpropscore_p.h" />
+    <QtMoc Include="..\QXlsx\QXlsx\header\xlsxdocument.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdocument_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdrawinganchor_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxdrawing_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxformat.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxformat_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxglobal.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxmediafile_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxnumformatparser_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxreadsax.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxrelationships_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxrichstring.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxrichstring_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxsharedstrings_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxsimpleooxmlfile_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxstyles_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxtheme_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxutility_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxworkbook.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxworkbook_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxworksheet.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxworksheet_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxzipreader_p.h" />
+    <ClInclude Include="..\QXlsx\QXlsx\header\xlsxzipwriter_p.h" />
     <ClInclude Include="resource.h" />
     <QtMoc Include="systemLogger.h" />
     <QtMoc Include="concurrencychart.h" />
@@ -162,6 +210,40 @@
     <QtMoc Include="monitormanager.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxabstractooxmlfile.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxabstractsheet.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcell.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcellformula.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcelllocation.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcellrange.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcellreference.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxchart.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxchartsheet.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcolor.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxconditionalformatting.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxcontenttypes.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdatavalidation.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdatetype.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdocpropsapp.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdocpropscore.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdocument.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdrawing.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxdrawinganchor.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxformat.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxmediafile.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxnumformatparser.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxreadsax.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxrelationships.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxrichstring.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxsharedstrings.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxsimpleooxmlfile.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxstyles.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxtheme.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxutility.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxworkbook.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxworksheet.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxzipreader.cpp" />
+    <ClCompile Include="..\QXlsx\QXlsx\source\xlsxzipwriter.cpp" />
     <ClCompile Include="concurrencychart.cpp" />
     <ClCompile Include="databasemanager.cpp" />
     <ClCompile Include="licensemonitorserver.cpp" />
