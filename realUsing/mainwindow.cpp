@@ -845,11 +845,14 @@ void MainWindow::on_buttonOperatorExport_clicked() {
             {
                 tempEndDate = tempStartDate.addDays(1);
                 double totalTimeByClientTime = DatabaseManager::instance()->getExportTimeDataByIpTime(client.id, tempStartDate, tempEndDate);
-                xlsx.write(rowTimeNum, 1, tempStartDate);//日期
-                xlsx.write(rowTimeNum, 2, client.name);//ip
-                xlsx.write(rowTimeNum, 3, QString::number(totalTimeByClientTime));//精确时间
+                if (totalTimeByClientTime != 0.0)
+                {
+                    xlsx.write(rowTimeNum, 1, tempStartDate);//日期
+                    xlsx.write(rowTimeNum, 2, client.name);//ip
+                    xlsx.write(rowTimeNum, 3, QString::number(totalTimeByClientTime));//精确时间
+                    rowTimeNum++;
+                }
                 tempStartDate = tempEndDate;
-                rowTimeNum++;
             }	
         }
     }
