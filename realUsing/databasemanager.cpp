@@ -290,6 +290,28 @@ QList<QStringList> DatabaseManager::getExportDataByTime(QDate startTime, QDate e
     }
     return data;
 }
+double DatabaseManager::getExportTimeDataByIpTime(QString licenseId, QDate startTime, QDate endTime) {
+    double data = 0;
+    QSqlQuery q(m_db);
+    QDateTime startOperatorTime = startTime.startOfDay();
+    auto str = startTime.toString("yyyy-MM-dd");
+    QDateTime endOperatorTime = endTime.endOfDay();
+    q.prepare("SELECT date, license_id, hours "
+        "FROM license_daily_usage "
+        "WHERE license_id = ? AND date >= ? AND date < ? "
+        "ORDER BY date ASC");
+    q.addBindValue(licenseId);
+    q.addBindValue(startTime.toString("yyyy-MM-dd"));
+    q.addBindValue(endTime.toString("yyyy-MM-dd"));
+
+    if (q.exec()) {
+        while (q.next()) {
+            data += q.value(2).toDouble();
+        }
+    }
+    return data;
+}
+
 
 void DatabaseManager::updateClientName(QString licenseId, const QString &name)
 {

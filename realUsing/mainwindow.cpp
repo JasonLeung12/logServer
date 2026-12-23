@@ -830,7 +830,34 @@ void MainWindow::on_buttonOperatorExport_clicked() {
             xlsx.mergeCells(QXlsx::CellRange(currentRowNumDay, 6, lastRow, 6), headerFormat);
         }
     }
-	xlsx.saveAs(fileName);
+    {
+        xlsx.addSheet(QStringLiteral("有效使用时长统计"));
+        xlsx.write(1, 1, QStringLiteral("日期"), headerFormat);
+        xlsx.write(1, 2, QStringLiteral("IP"), headerFormat);
+        xlsx.write(1, 3, QStringLiteral("有效使用时长"), headerFormat);
+		int rowTimeNum = 2;
+
+        for (auto client : clients)
+        {
+            QDate tempStartDate = exportStartEdit->date();
+            QDate tempEndDate = exportStartEdit->date();
+            while (tempEndDate != exportEndEdit->date())
+            {
+                tempEndDate = tempStartDate.addDays(1);
+                double totalTimeByClientTime = DatabaseManager::instance()->getExportTimeDataByIpTime(client.id, tempStartDate, tempEndDate);
+                xlsx.write(rowTimeNum, 1, tempStartDate);//日期
+                xlsx.write(rowTimeNum, 2, client.name);//ip
+                xlsx.write(rowTimeNum, 3, QString::number(totalTimeByClientTime));//精确时间
+                tempStartDate = tempEndDate;
+                rowTimeNum++;
+            }	
+        }
+    }
+	
+    if (!xlsx.saveAs(fileName))
+    {
+        QMessageBox::critical(this, QStringLiteral("错误"), QStringLiteral("无法创建文件，请检查是否有写入权限。"));
+    }
     QMessageBox::information(this, QStringLiteral("导出成功"),
                              QString(QStringLiteral("操作数据已生成至：\n%1。")).arg(fileName));
 }

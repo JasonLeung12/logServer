@@ -50,6 +50,8 @@ public:
     //查询某个客户端某个时间段内的操作数据
     QList<QStringList> getExportDataByIpTime(QString licenseId,QDate startTime, QDate endTime);
     QList<QStringList> getExportDataByTime(QDate startTime, QDate endTime);
+    //获取某个客户端某个时间段内的有效使用时长
+    double getExportTimeDataByIpTime(QString licenseId, QDate startTime, QDate endTime);
 
     //在Client表中增加新的client
     void updateClientName(QString licenseId, const QString &name);
