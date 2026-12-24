@@ -252,6 +252,7 @@ void MainWindow::initUi()
     row1->addWidget(new QLabel(QStringLiteral("起始日期:")));
     startEdit = new QDateEdit(QDate::currentDate().addDays(-30));
     startEdit->setCalendarPopup(true);
+	
     //
     connect(startEdit, &QDateEdit::dateChanged, this, [this](const QDate& date) {
         int days = date.daysTo(endEdit->date());
@@ -706,7 +707,7 @@ void MainWindow::on_buttonExport_clicked() {
 void MainWindow::on_buttonOperatorExport_clicked() {
     // 弹出文件保存对话框
     QString defaultName = QString(QStringLiteral("关键操作数据.xlsx"));
-
+    
     QString fileName = QFileDialog::getSaveFileName(this,
         QStringLiteral("关键操作数据"),
         defaultName,
@@ -750,12 +751,23 @@ void MainWindow::on_buttonOperatorExport_clicked() {
 
     for (auto client : clients)
     {  
-        auto ip = DatabaseManager::instance()->getNameByIp(client.name);
-        QList<QStringList> exportData = DatabaseManager::instance()->getExportDataByIpTime(DatabaseManager::instance()->getNameByIp(client.name), exportStartEdit->date(), exportEndEdit->date());
+        if (xlsx.sheet(client.name) != nullptr)
+        {
+            continue;
+        }
+        QList<QStringList> exportData = DatabaseManager::instance()->getExportDataByIpTime(client.id, exportStartEdit->date(), exportEndEdit->date());
+        for (int j = 0; j < clients.size(); j++)
+        {
+            if(clients[j].id != client.id && clients[j].name == client.name)
+            {
+				exportData.append(DatabaseManager::instance()->getExportDataByIpTime(clients[j].id, exportStartEdit->date(), exportEndEdit->date()));
+			}
+        }
         if (exportData.size() == 0)
         {
             continue;
         }
+        
         xlsx.addSheet(client.name);
         xlsx.write(1, 1, QStringLiteral("日期"), headerFormat);
         xlsx.write(1, 2, QStringLiteral("IP"), headerFormat);
@@ -835,6 +847,9 @@ void MainWindow::on_buttonOperatorExport_clicked() {
         xlsx.write(1, 1, QStringLiteral("日期"), headerFormat);
         xlsx.write(1, 2, QStringLiteral("IP"), headerFormat);
         xlsx.write(1, 3, QStringLiteral("有效使用时长"), headerFormat);
+        xlsx.setColumnWidth(1, 1, clients[0].name.toUtf8().size() + 3);
+        xlsx.setColumnWidth(2, 2, clients[0].name.toUtf8().size() + 3);
+        xlsx.setColumnWidth(3, 3, clients[0].name.toUtf8().size() + 3);
 		int rowTimeNum = 2;
 
         for (auto client : clients)

@@ -13,8 +13,8 @@
 //该模块主要用来对数据库继续操作
 
 struct ClientInfo{
-    QString id;
-    QString name;
+    QString id;//计算机名
+    QString name;//IP
 };
 //用来记录原始日志
 struct RawLogs{
