@@ -864,7 +864,7 @@ void MainWindow::on_buttonOperatorExport_clicked() {
                 {
                     xlsx.write(rowTimeNum, 1, tempStartDate);//日期
                     xlsx.write(rowTimeNum, 2, client.name);//ip
-                    xlsx.write(rowTimeNum, 3, QString::number(totalTimeByClientTime));//精确时间
+                    xlsx.write(rowTimeNum, 3, totalTimeByClientTime);//精确时间
                     rowTimeNum++;
                 }
                 tempStartDate = tempEndDate;
