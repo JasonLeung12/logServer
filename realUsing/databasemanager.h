@@ -54,7 +54,7 @@ public:
     double getExportTimeDataByIpTime(QString licenseId, QDate startTime, QDate endTime);
 
     //在Client表中增加新的client
-    void updateClientName(QString licenseId, const QString &name);
+    void updateClientName(QString hostName, const QString &hostIp);
     //从Client表中获取所有的客户端
     QList<ClientInfo> getAllHistoryClients();
     //获取某个客户端某天内的心跳和关键操作信息
@@ -77,6 +77,14 @@ public:
 
     //根据计算机名获取ip
     QString getIpByName(QString name);
+
+	//替换表格license_daily_usage中的license_id为新的license_id
+	void replaceLicenseIdInDailyUsage(const QString& oldHostName, const QString& newHostName);
+	//替换表格raw_logs中的license_id为新的license_id
+	void replaceLicenseIdInRawLogs(const QString& oldHostName, const QString& newHostName);
+    //修改表头-这里主要是修改计算机名和ip所在列的名称
+	void updateDisplayName();
+
 
 private:
     DatabaseManager();

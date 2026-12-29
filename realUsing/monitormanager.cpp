@@ -59,6 +59,16 @@ void MonitorDataManager::handleHeartbeat(QString licId, const QString& name) {
         // 如果 IP 变了，同步更新数据库记录和 UI 列表显示
         DatabaseManager::instance()->updateClientName(licId, name);
     }
+    //更改计算机名
+    for(std::pair<QString,LicenseRuntimeState>& pair : m_licenseMap) {
+        if(pair.second.displayName == name && pair.second.licenseId != licId) {
+			pair.second.licenseId = licId;
+            DatabaseManager::instance()->updateClientName(licId, name);
+            DatabaseManager::instance()->replaceLicenseIdInDailyUsage(pair.second.licenseId, licId);
+            DatabaseManager::instance()->replaceLicenseIdInRawLogs(pair.second.licenseId, licId);
+            break;
+        }
+	}
 
     qint64 now = QDateTime::currentSecsSinceEpoch();
     state.lastHeartbeatTime = now;

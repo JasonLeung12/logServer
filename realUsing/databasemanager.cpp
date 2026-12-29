@@ -115,6 +115,55 @@ QString DatabaseManager::getIpByName(QString name)
     return ip;
 }
 
+//替换表格license_daily_usage中的license_id为新的license_id
+void DatabaseManager::replaceLicenseIdInDailyUsage(const QString& oldHostName, const QString& newHostName)
+{
+	QSqlQuery q(m_db);
+	q.prepare("UPDATE license_daily_usage SET license_id = ? WHERE license_id = ?");
+	q.addBindValue(newHostName);
+	q.addBindValue(oldHostName);
+    if (!q.exec()) qDebug() << q.lastError().text();
+}
+//替换表格raw_logs中的license_id为新的license_id
+void DatabaseManager::replaceLicenseIdInRawLogs(const QString& oldHostName, const QString& newHostName)
+{
+	QSqlQuery q(m_db);
+	q.prepare("UPDATE raw_logs SET license_id = ? WHERE license_id = ?");
+	q.addBindValue(newHostName);
+	q.addBindValue(oldHostName);
+    if (!q.exec()) qDebug() << q.lastError().text();
+}
+//修改表头
+void DatabaseManager::updateClientDisplayName()
+{
+    QSqlQuery q(m_db);
+    auto columnExist = [&](const QString& table, const QString& col) -> bool {
+        q.exec(QString("PRAGMA table_info(\"%1\")").arg(table));
+        while (q.next()) {
+            if (q.value(1).toString() == col) return true;
+        }
+        return false;
+        };
+
+    auto columnRenameNeeded = [&](const QString& table, const QString& oldCol, const QString& newCol) -> bool {
+        if (!columnExist(table, oldCol))
+        {
+            return;
+        }
+		q.prepare(QString("ALTER TABLE \"%1\" RENAME COLUMN \"%2\" TO \"%3\"").arg(table, oldCol, newCol));
+        if(!q.exec()) {
+            qDebug() << q.lastError().text();
+            return false;
+		}
+		};
+	m_db->transaction();
+    columnRenameNeeded("clients", "license_id", "host_name");
+    columnRenameNeeded("clients", "display_name", "host_ip");
+    columnRenameNeeded("license_daily_usage", "license_id", "host_name");
+	columnRenameNeeded("raw_logs", "license_id", "host_name");
+	m_db->commit();
+}
+
 int DatabaseManager::getSystemActiveDaysInRange(QDate start, QDate end) {
     if(!m_db.isOpen()) return 0;
 
@@ -313,12 +362,12 @@ double DatabaseManager::getExportTimeDataByIpTime(QString licenseId, QDate start
 }
 
 
-void DatabaseManager::updateClientName(QString licenseId, const QString &name)
+void DatabaseManager::updateClientName(QString hostName, const QString& hostIp)
 {
     QSqlQuery q(m_db);
     q.prepare("INSERT OR REPLACE INTO clients (license_id, display_name) VALUES (?, ?)");
-    q.addBindValue(licenseId);
-    q.addBindValue(name);
+    q.addBindValue(hostName);
+    q.addBindValue(hostIp);
     if(!q.exec()) qDebug() << q.lastError().text();
 }
 
