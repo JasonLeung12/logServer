@@ -134,10 +134,12 @@ void DatabaseManager::replaceLicenseIdInRawLogs(const QString& oldHostName, cons
     if (!q.exec()) qDebug() << q.lastError().text();
 }
 //修改表头
-void DatabaseManager::updateClientDisplayName()
+void DatabaseManager::updateDisplayName()
 {
-    QSqlQuery q(m_db);
+	if (!m_db.isOpen()) return;
+    
     auto columnExist = [&](const QString& table, const QString& col) -> bool {
+        QSqlQuery q(m_db);
         q.exec(QString("PRAGMA table_info(\"%1\")").arg(table));
         while (q.next()) {
             if (q.value(1).toString() == col) return true;
@@ -145,23 +147,28 @@ void DatabaseManager::updateClientDisplayName()
         return false;
         };
 
-    auto columnRenameNeeded = [&](const QString& table, const QString& oldCol, const QString& newCol) -> bool {
-        if (!columnExist(table, oldCol))
+    auto columnRenameNeeded = [&](const QString& table, const QString& oldCol, const QString& newCol) {
+        if (columnExist(table, newCol))
         {
             return;
         }
+        if(!columnExist(table, oldCol)) 
+        {
+            return;
+		}
+		QSqlQuery q(m_db);
 		q.prepare(QString("ALTER TABLE \"%1\" RENAME COLUMN \"%2\" TO \"%3\"").arg(table, oldCol, newCol));
         if(!q.exec()) {
             qDebug() << q.lastError().text();
-            return false;
+            return;
 		}
 		};
-	m_db->transaction();
+	m_db.transaction();
     columnRenameNeeded("clients", "license_id", "host_name");
     columnRenameNeeded("clients", "display_name", "host_ip");
     columnRenameNeeded("license_daily_usage", "license_id", "host_name");
 	columnRenameNeeded("raw_logs", "license_id", "host_name");
-	m_db->commit();
+	m_db.commit();
 }
 
 int DatabaseManager::getSystemActiveDaysInRange(QDate start, QDate end) {

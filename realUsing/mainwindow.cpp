@@ -32,6 +32,7 @@ MainWindow::MainWindow(QWidget *parent)
     //setWindowIcon(QIcon(iconPath));
 
     DatabaseManager::instance()->syncWhitelistWithFile();
+    DatabaseManager::instance()->updateDisplayName();
     setWindowTitle(QStringLiteral("License使用实时统计系统  V%1").arg(DatabaseManager::instance()->getVersionNum()));
     stack = new QStackedWidget(this);
     initUi();

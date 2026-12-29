@@ -60,12 +60,12 @@ void MonitorDataManager::handleHeartbeat(QString hostName, const QString& hostIp
         DatabaseManager::instance()->updateClientName(hostName, hostIp);
     }
     //更改计算机名
-    for(std::pair<QString,LicenseRuntimeState>& pair : m_licenseMap) {
-        if(pair.second.displayName == name && pair.second.licenseId != licId) {
-			pair.second.licenseId = licId;
-            DatabaseManager::instance()->updateClientName(licId, name);
-            DatabaseManager::instance()->replaceLicenseIdInDailyUsage(pair.second.licenseId, licId);
-            DatabaseManager::instance()->replaceLicenseIdInRawLogs(pair.second.licenseId, licId);
+    for(auto& pair : m_licenseMap) {
+        if(pair.hostIp == hostIp && pair.hostName != hostName) {
+            DatabaseManager::instance()->updateClientName(hostName, hostIp);
+            DatabaseManager::instance()->replaceLicenseIdInDailyUsage(pair.hostName, hostName);
+            DatabaseManager::instance()->replaceLicenseIdInRawLogs(pair.hostName, hostName);
+            pair.hostName = hostName;
             break;
         }
 	}
