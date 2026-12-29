@@ -13,8 +13,8 @@
 //该模块主要用来对数据库继续操作
 
 struct ClientInfo{
-    QString id;//计算机名
-    QString name;//IP
+    QString hostName;//计算机名-id
+    QString hostIp;//IP-name
 };
 //用来记录原始日志
 struct RawLogs{
@@ -37,10 +37,10 @@ public:
     //该函数用来统计活跃日天数，再计算活跃率时使用
     int getSystemActiveDaysInRange(QDate start, QDate end);
     //写入 心跳/关键操作 事件
-    void logEvent(QString licenseId, int type, const QString &opName ="");
+    void logEvent(QString hostName, int type, const QString &opName ="");
 
     //更新每日有效时长-每判定一个30min有效，调用该函数给时长加0.5h
-    void addEffectiveTime(QString licenseId,QDate date, double hours = 0.5);
+    void addEffectiveTime(QString hostName,QDate date, double hours = 0.5);
 
     //记录每日并发判定结果
     void saveConcurrencyVerdict(QDate date, bool success);
@@ -48,17 +48,17 @@ public:
     //查询客户端的有效使用时长和是否达标的数据接口
     QList<QStringList> getExportData();
     //查询某个客户端某个时间段内的操作数据
-    QList<QStringList> getExportDataByIpTime(QString licenseId,QDate startTime, QDate endTime);
+    QList<QStringList> getExportDataByIpTime(QString hostName,QDate startTime, QDate endTime);
     QList<QStringList> getExportDataByTime(QDate startTime, QDate endTime);
     //获取某个客户端某个时间段内的有效使用时长
-    double getExportTimeDataByIpTime(QString licenseId, QDate startTime, QDate endTime);
+    double getExportTimeDataByIpTime(QString hostName, QDate startTime, QDate endTime);
 
     //在Client表中增加新的client
-    void updateClientName(QString licenseId, const QString &name);
+    void updateClientName(QString hostName, const QString &hostIp);
     //从Client表中获取所有的客户端
     QList<ClientInfo> getAllHistoryClients();
     //获取某个客户端某天内的心跳和关键操作信息
-    QList<RawLogs> getLogsByDate(QString licenseId, QDate date);
+    QList<RawLogs> getLogsByDate(QString hostName, QDate date);
 
     //获取某个时间段内的有效使用时长
     double getTotalSystemHours(QDate start, QDate end);
@@ -73,10 +73,10 @@ public:
     void recalculateDailyUsage(QDate dateStart, QDate dateEnd);
 
     //根据ip查询计算机名
-    QString getNameByIp(QString licenseId);
+    QString getNameByIp(QString hostIp);
 
     //根据计算机名获取ip
-    QString getIpByName(QString name);
+    QString getIpByName(QString hostName);
 
 private:
     DatabaseManager();

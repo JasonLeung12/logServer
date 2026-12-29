@@ -40,20 +40,20 @@ MainWindow::MainWindow(QWidget *parent)
 
     QList<ClientInfo> allClients = DatabaseManager::instance()->getAllHistoryClients();
     
-    MonitorDataManager::instance()->initLicenses(allClients);
+    MonitorDataManager::instance()->initDatas(allClients);
 
     durationTable->setRowCount(0);
     m_idToRowMap.clear();
 
     for(const auto& client : allClients){
-        QString cid = client.id.trimmed();
+        QString cid = client.hostIp.trimmed();
         
         if(!m_idToRowMap.contains(cid)) {
             int row = durationTable->rowCount();
             durationTable->insertRow(row); 
             
             // 设置侧边栏显示白名单里的【计算机名】
-            durationTable->setVerticalHeaderItem(row, new QTableWidgetItem(client.name));
+            durationTable->setVerticalHeaderItem(row, new QTableWidgetItem(client.hostName));
             
             // 初始化单元格
             for(int col = 0; col < 48; ++col) {
@@ -529,12 +529,12 @@ void MainWindow::updateDurationTableFromMemory() {
         const auto& state = states[licId];
         QTableWidgetItem* vHeader = durationTable->verticalHeaderItem(row);
         if (vHeader) {
-            if (vHeader->text() != state.displayName) {
-                vHeader->setText(state.displayName);
+            if (vHeader->text() != state.hostIp) {
+                vHeader->setText(state.hostIp);
             }
         }
         else {
-            durationTable->setVerticalHeaderItem(row, new QTableWidgetItem(state.displayName));
+            durationTable->setVerticalHeaderItem(row, new QTableWidgetItem(state.hostIp));
         }
         for (int col = 0; col < 48; ++col) {
             QTableWidgetItem *item = durationTable->item(row, col);
@@ -621,15 +621,6 @@ void MainWindow::loadHistoryDataToUI(const QDate &date) {
             if(durationTable->item(r, c)) durationTable->item(r, c)->setBackground(Qt::white);
         }
     }
-
-    //if (isToday)
-    //{
-    //    this->updateDurationTableFromMemory();
-    //    bool isActive = DatabaseManager::instance()->isDateActive(date);
-    //    concurrencyChart->setIsActiveDay(isActive);
-    //    concurrencyChart->update();
-    //    return;
-    //}
      
     double allLicensesTotalDayHours = 0;
     QMapIterator<QString, int> i(m_idToRowMap);
@@ -751,16 +742,16 @@ void MainWindow::on_buttonOperatorExport_clicked() {
 
     for (auto client : clients)
     {  
-        if (xlsx.sheet(client.name) != nullptr)
+        if (xlsx.sheet(client.hostIp) != nullptr)
         {
             continue;
         }
-        QList<QStringList> exportData = DatabaseManager::instance()->getExportDataByIpTime(client.id, exportStartEdit->date(), exportEndEdit->date());
+        QList<QStringList> exportData = DatabaseManager::instance()->getExportDataByIpTime(client.hostName, exportStartEdit->date(), exportEndEdit->date());
         for (int j = 0; j < clients.size(); j++)
         {
-            if(clients[j].id != client.id && clients[j].name == client.name)
+            if(clients[j].hostName != client.hostName && clients[j].hostIp == client.hostIp)
             {
-				exportData.append(DatabaseManager::instance()->getExportDataByIpTime(clients[j].id, exportStartEdit->date(), exportEndEdit->date()));
+				exportData.append(DatabaseManager::instance()->getExportDataByIpTime(clients[j].hostName, exportStartEdit->date(), exportEndEdit->date()));
 			}
         }
         if (exportData.size() == 0)
@@ -768,7 +759,7 @@ void MainWindow::on_buttonOperatorExport_clicked() {
             continue;
         }
         
-        xlsx.addSheet(client.name);
+        xlsx.addSheet(client.hostIp);
         xlsx.write(1, 1, QStringLiteral("日期"), headerFormat);
         xlsx.write(1, 2, QStringLiteral("IP"), headerFormat);
         xlsx.write(1, 3, QStringLiteral("操作时间"), headerFormat);
@@ -847,9 +838,9 @@ void MainWindow::on_buttonOperatorExport_clicked() {
         xlsx.write(1, 1, QStringLiteral("日期"), headerFormat);
         xlsx.write(1, 2, QStringLiteral("IP"), headerFormat);
         xlsx.write(1, 3, QStringLiteral("有效使用时长"), headerFormat);
-        xlsx.setColumnWidth(1, 1, clients[0].name.toUtf8().size() + 3);
-        xlsx.setColumnWidth(2, 2, clients[0].name.toUtf8().size() + 3);
-        xlsx.setColumnWidth(3, 3, clients[0].name.toUtf8().size() + 3);
+        xlsx.setColumnWidth(1, 1, clients[0].hostIp.toUtf8().size() + 3);
+        xlsx.setColumnWidth(2, 2, clients[0].hostIp.toUtf8().size() + 3);
+        xlsx.setColumnWidth(3, 3, clients[0].hostIp.toUtf8().size() + 3);
 		int rowTimeNum = 2;
 
         for (auto client : clients)
@@ -859,11 +850,11 @@ void MainWindow::on_buttonOperatorExport_clicked() {
             while (tempEndDate != exportEndEdit->date())
             {
                 tempEndDate = tempStartDate.addDays(1);
-                double totalTimeByClientTime = DatabaseManager::instance()->getExportTimeDataByIpTime(client.id, tempStartDate, tempEndDate);
+                double totalTimeByClientTime = DatabaseManager::instance()->getExportTimeDataByIpTime(client.hostName, tempStartDate, tempEndDate);
                 if (totalTimeByClientTime != 0.0)
                 {
                     xlsx.write(rowTimeNum, 1, tempStartDate);//日期
-                    xlsx.write(rowTimeNum, 2, client.name);//ip
+                    xlsx.write(rowTimeNum, 2, client.hostIp);//ip
                     xlsx.write(rowTimeNum, 3, totalTimeByClientTime);//精确时间
                     rowTimeNum++;
                 }

@@ -55,17 +55,17 @@ void ConcurrencyChart::paintEvent(QPaintEvent* event)
     QMapIterator<QString, int> it(*m_rowMapping);
     while (it.hasNext()) {
         it.next();
-        QString licId = it.key();  // 客户端 ID
+        QString hostName = it.key();  // 客户端 ID
         int rowIndex = it.value(); // 该客户端在表格中的行号
 
-        if (!allStates.contains(licId)) continue;
-        const auto& state = allStates[licId];
+        if (!allStates.contains(hostName)) continue;
+        const auto& state = allStates[hostName];
 
         int y = startY + rowIndex * rowH;
 
         p.setPen(Qt::black);
         QRect textRect(10, y, leftMargin - 35, rowH); 
-        p.drawText(textRect, Qt::AlignRight | Qt::AlignVCenter, state.displayName);
+        p.drawText(textRect, Qt::AlignRight | Qt::AlignVCenter, state.hostIp);
 
         p.setPen(QColor(240, 240, 240));
         p.drawLine(leftMargin, y + rowH, leftMargin + chartW, y + rowH);
@@ -208,7 +208,7 @@ void ConcurrencyChart::mouseMoveEvent(QMouseEvent* event)
                         "<b>客户端:</b> %3")
                         .arg(timeStr)
                         .arg(op.name)
-                        .arg(state.displayName);
+                        .arg(state.hostIp);
 
                     QToolTip::showText(event->globalPos(), tip, this);
                     lastHitTime = op.time;

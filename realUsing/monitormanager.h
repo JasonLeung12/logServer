@@ -26,8 +26,10 @@ struct opRecord{
 
 //用来记录每个客户端的状态
 struct LicenseRuntimeState {
-    QString licenseId;//计算机名
-    QString displayName; //ip地址
+    //QString licenseId;//计算机名
+    QString hostName;//计算机名
+    QString hostIp; //ip地址
+    //QString displayName; //ip地址
     //在线状态
     bool isOnline = false;
     qint64 lastHeartbeatTime = 0;
@@ -48,20 +50,20 @@ public:
     static MonitorDataManager* instance();
 
     // 初始化监控列表m_licenseMap
-    void initLicenses(const QList<ClientInfo>& clients);
+    void initDatas(const QList<ClientInfo>& clients);
 
     // 接收来自 License模块的信号
-    void handleHeartbeat(QString licId, const QString &name);
-    void handleOperation(QString licId, const QString &name, const QString &opName);
+    void handleHeartbeat(QString hostName, const QString & hostIp);
+    void handleOperation(QString hostName, const QString& hostIp, const QString &opName);
 
     // 获取数据接口
     const QMap<QString, LicenseRuntimeState>& getAllStates() const { return m_licenseMap; }
     const LicenseRuntimeState& getState(QString licId) { return m_licenseMap[licId]; }
 
     //下线处理
-    void handleClientOffline(QString licId);
+    void handleClientOffline(QString hostName);
     //加载某天的历史数据
-    void loadHistoryToState(QString licId, QDate date);
+    void loadHistoryToState(QString hostName, QDate date);
 
     //该函数是对某天的数据进行溯源计算兜底
     //扫描线算法
@@ -89,7 +91,6 @@ private:
     QTimer *m_mainTimer;
 
     // 核心判定算法-扫描线算法
-    //void calculateEffectiveTime(QString licId);
     bool checkConcurrencyLogic(); // 判定当前2h是否满足全员10min在线+操作
     //上次判定达标的日期
     QDate m_lastVerdictDate;

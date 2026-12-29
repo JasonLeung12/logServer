@@ -48,7 +48,7 @@ bool DatabaseManager::initDb(const QString& dbName)
     // 图表A和图表B的数据基础
     q.exec("CREATE TABLE IF NOT EXISTS raw_logs("
         "id INTEGER PRIMARY KEY AUTOINCREMENT,"
-        "license_id TEXT,"
+        "host_name TEXT,"
         "time DATETIME,"
         "type INTEGER,"
         "op_name TEXT)"
@@ -57,9 +57,9 @@ bool DatabaseManager::initDb(const QString& dbName)
     // 历史数据【平均有效使用时长】的数据基础
     q.exec("CREATE TABLE IF NOT EXISTS license_daily_usage ("
         "date DATE, "
-        "license_id TEXT, "
+        "host_name TEXT, "
         "hours DOUBLE DEFAULT 0, "
-        "PRIMARY KEY (date, license_id)"
+        "PRIMARY KEY (date, host_name)"
         ")");
     // 并发统计表：记录每天是否发生过并发（即是否有过重叠的在线时段），即所有客户端是否同时在线
     //该表一共有两个字段，即日期和is_success，在服务器监控期间只要在图表A中判定某一个周期所有的license满足活跃日条件，那么该日对应的is_success值就为1
@@ -73,20 +73,20 @@ bool DatabaseManager::initDb(const QString& dbName)
     //如果以前连过该服务器，那么不会重复插入数据
     q.exec(
         "CREATE TABLE IF NOT EXISTS clients("
-        "license_id TEXT PRIMARY KEY, "
-        "display_name TEXT)"
+        "host_name TEXT PRIMARY KEY, "
+        "host_ip TEXT)"
     );
 
     q.exec("PRAGMA journal_mode = WAL");
     return true;
 }
 
-QString DatabaseManager::getNameByIp(QString licenseId)
+QString DatabaseManager::getNameByIp(QString hostIp)
 {
     QSqlQuery q(m_db);
-    q.prepare("SELECT license_id FROM clients WHERE display_name = ?");
+    q.prepare("SELECT host_name FROM clients WHERE host_ip = ?");
 
-    q.addBindValue(licenseId);
+    q.addBindValue(hostIp);
     QString name;
     if (q.exec())
     {
@@ -98,12 +98,12 @@ QString DatabaseManager::getNameByIp(QString licenseId)
     return name;
 }
 
-QString DatabaseManager::getIpByName(QString name)
+QString DatabaseManager::getIpByName(QString hostName)
 {
     QSqlQuery q(m_db);
-    q.prepare("SELECT display_name FROM clients WHERE license_id = ?");
+    q.prepare("SELECT host_ip FROM clients WHERE host_name = ?");
 
-    q.addBindValue(name);
+    q.addBindValue(hostName);
     QString ip;
     if (q.exec())
     {
@@ -172,15 +172,15 @@ void DatabaseManager::syncWhitelistWithFile() {
     SystemLogger::instance()->logMessage(QString(QStringLiteral("同步完成，当前受保护授权总数:%1,监听端口为:%2").arg(m_purchasedCount).arg(m_serverPort)));
 }
 
-void DatabaseManager::logEvent(QString licenseId, int type, const QString &opName){
+void DatabaseManager::logEvent(QString hostName, int type, const QString &opName){
     if(!m_db.isOpen())
     {
         qDebug() << "Database is not open!";
         return;
     }
     QSqlQuery q(m_db);
-    q.prepare("INSERT INTO raw_logs (license_id, time, type, op_name) VALUES(?, ?, ?, ?)");
-    q.addBindValue(licenseId);
+    q.prepare("INSERT INTO raw_logs (host_name, time, type, op_name) VALUES(?, ?, ?, ?)");
+    q.addBindValue(hostName);
     q.addBindValue(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss"));
     q.addBindValue(type);
     q.addBindValue(opName);
@@ -188,25 +188,25 @@ void DatabaseManager::logEvent(QString licenseId, int type, const QString &opNam
         qDebug() << "SQL Error:" << q.lastError().text();
         qDebug() << "Executed SQL:" << q.executedQuery();
     } else {
-        qDebug() << "Successfully inserted log for ID:" << licenseId;
+        qDebug() << "Successfully inserted log for ID:" << hostName;
     }
 }
 
-void DatabaseManager::addEffectiveTime(QString licenseId, QDate date, double hours){
+void DatabaseManager::addEffectiveTime(QString hostName, QDate date, double hours){
     if(!m_db.isOpen()) return;
 
     QSqlQuery q(m_db);
-    q.prepare("INSERT INTO license_daily_usage (date, license_id, hours) VALUES (?, ?, ?) "
-              "ON CONFLICT(date, license_id) DO UPDATE SET hours = hours + ?");
+    q.prepare("INSERT INTO license_daily_usage (date, host_name, hours) VALUES (?, ?, ?) "
+              "ON CONFLICT(date, host_name) DO UPDATE SET hours = hours + ?");
     q.addBindValue(date.toString("yyyy-MM-dd"));
-    q.addBindValue(licenseId);
+    q.addBindValue(hostName);
     q.addBindValue(hours);
     q.addBindValue(hours);
     
     if(!q.exec()){
         qDebug() << "DB Error (addEffectiveTime):" << q.lastError().text();
     } else {
-        qDebug() << "DB Success: Duration updated for ID" << licenseId;
+        qDebug() << "DB Success: Duration updated for ID" << hostName;
     }
 }
 
@@ -243,16 +243,16 @@ QList<QStringList> DatabaseManager::getExportData() {
     return data;
 }
 
-QList<QStringList> DatabaseManager::getExportDataByIpTime(QString licenseId, QDate startTime, QDate endTime) {
+QList<QStringList> DatabaseManager::getExportDataByIpTime(QString hostName, QDate startTime, QDate endTime) {
     QList<QStringList> data;
     QSqlQuery q(m_db);
     QDateTime startOperatorTime = startTime.startOfDay();
     QDateTime endOperatorTime = endTime.endOfDay();
-    q.prepare("SELECT a.license_id, a.time, a.op_name "
+    q.prepare("SELECT a.host_name, a.time, a.op_name "
               "FROM raw_logs a "
-              "WHERE license_id = ? AND time >= ? AND time < ? AND type = 1 "
+              "WHERE host_name = ? AND time >= ? AND time < ? AND type = 1 "
               "ORDER BY time ASC");
-    q.addBindValue(licenseId);
+    q.addBindValue(hostName);
     q.addBindValue(startOperatorTime.toString("yyyy-MM-dd HH:mm:ss"));
     q.addBindValue(endOperatorTime.toString("yyyy-MM-dd HH:mm:ss"));
 
@@ -290,17 +290,17 @@ QList<QStringList> DatabaseManager::getExportDataByTime(QDate startTime, QDate e
     }
     return data;
 }
-double DatabaseManager::getExportTimeDataByIpTime(QString licenseId, QDate startTime, QDate endTime) {
+double DatabaseManager::getExportTimeDataByIpTime(QString hostName, QDate startTime, QDate endTime) {
     double data = 0;
     QSqlQuery q(m_db);
     QDateTime startOperatorTime = startTime.startOfDay();
     auto str = startTime.toString("yyyy-MM-dd");
     QDateTime endOperatorTime = endTime.endOfDay();
-    q.prepare("SELECT date, license_id, hours "
+    q.prepare("SELECT date, host_name, hours "
         "FROM license_daily_usage "
-        "WHERE license_id = ? AND date >= ? AND date < ? "
+        "WHERE host_name = ? AND date >= ? AND date < ? "
         "ORDER BY date ASC");
-    q.addBindValue(licenseId);
+    q.addBindValue(hostName);
     q.addBindValue(startTime.toString("yyyy-MM-dd"));
     q.addBindValue(endTime.toString("yyyy-MM-dd"));
 
@@ -313,12 +313,12 @@ double DatabaseManager::getExportTimeDataByIpTime(QString licenseId, QDate start
 }
 
 
-void DatabaseManager::updateClientName(QString licenseId, const QString &name)
+void DatabaseManager::updateClientName(QString hostName, const QString& hostIp)
 {
     QSqlQuery q(m_db);
-    q.prepare("INSERT OR REPLACE INTO clients (license_id, display_name) VALUES (?, ?)");
-    q.addBindValue(licenseId);
-    q.addBindValue(name);
+    q.prepare("INSERT OR REPLACE INTO clients (host_name, host_ip) VALUES (?, ?)");
+    q.addBindValue(hostName);
+    q.addBindValue(hostIp);
     if(!q.exec()) qDebug() << q.lastError().text();
 }
 
@@ -336,7 +336,7 @@ QList<ClientInfo> DatabaseManager::getAllHistoryClients()
     return list;
 }
 
-QList<RawLogs> DatabaseManager::getLogsByDate(QString licenseId, QDate date) {
+QList<RawLogs> DatabaseManager::getLogsByDate(QString hostName, QDate date) {
     QList<RawLogs> logs;
     QSqlQuery q(m_db);
     
@@ -344,9 +344,9 @@ QList<RawLogs> DatabaseManager::getLogsByDate(QString licenseId, QDate date) {
     QDateTime end = start.addDays(1);
 
     q.prepare("SELECT time, type, op_name FROM raw_logs "
-              "WHERE license_id = ? AND time >= ? AND time < ? "
+              "WHERE host_name = ? AND time >= ? AND time < ? "
               "ORDER BY time ASC");
-    q.addBindValue(licenseId);
+    q.addBindValue(hostName);
     q.addBindValue(start.toString("yyyy-MM-dd HH:mm:ss"));
     q.addBindValue(end.toString("yyyy-MM-dd HH:mm:ss"));
     
@@ -442,13 +442,13 @@ void DatabaseManager::recalculateDailyUsage(QDate dateStart, QDate dateEnd)
         const auto& clientMap = dateIt.value();
         for (auto clientIt = clientMap.begin(); clientIt != clientMap.end(); ++clientIt)
         {
-            QString licId = clientIt.key();
+            QString hostName = clientIt.key();
             int activeSlotCount = clientIt.value().size();
             double totalHours = activeSlotCount * 0.5;
-            insertSql.prepare("INSERT INTO license_daily_usage (date, license_id, hours) VALUES (?, ?, ?) "
-                "ON CONFLICT(date, license_id) DO UPDATE SET hours = ?");
+            insertSql.prepare("INSERT INTO license_daily_usage (date, host_name, hours) VALUES (?, ?, ?) "
+                "ON CONFLICT(date, host_name) DO UPDATE SET hours = ?");
             insertSql.addBindValue(date.toString("yyyy-MM-dd"));
-            insertSql.addBindValue(licId);
+            insertSql.addBindValue(hostName);
             insertSql.addBindValue(totalHours);
             insertSql.addBindValue(totalHours);
 
