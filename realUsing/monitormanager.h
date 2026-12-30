@@ -26,16 +26,15 @@ struct opRecord{
 
 //用来记录每个客户端的状态
 struct LicenseRuntimeState {
-    //QString licenseId;//计算机名
     QString hostName;//计算机名
     QString hostIp; //ip地址
-    //QString displayName; //ip地址
     //在线状态
     bool isOnline = false;
     qint64 lastHeartbeatTime = 0;
 
     // 图表A逻辑：2h内的在线片段和操作点
     QVector<OnlineInterval> current2hIntervals;
+    //记录每个操作的时间和操作名称
     QVector<opRecord> current2hOps;
     // 图表B逻辑：30min采样格点 (0-47代表一天的48个半小时)
     // true表示在该30min格子内有关键操作
@@ -58,7 +57,7 @@ public:
 
     // 获取数据接口
     const QMap<QString, LicenseRuntimeState>& getAllStates() const { return m_licenseMap; }
-    const LicenseRuntimeState& getState(QString licId) { return m_licenseMap[licId]; }
+    const LicenseRuntimeState& getState(QString hostName) { return m_licenseMap[hostName]; }
 
     //下线处理
     void handleClientOffline(QString hostName);
@@ -86,7 +85,7 @@ private:
     static MonitorDataManager* m_instance;
 
     //用来存储所有在数据库中保存的客户端的状态和信息
-    //这个变量是这个类的核心变量
+    //这个变量是这个类的核心变量 计算机名，状态
     QMap<QString, LicenseRuntimeState> m_licenseMap;
     QTimer *m_mainTimer;
 

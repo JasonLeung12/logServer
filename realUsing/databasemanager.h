@@ -78,10 +78,12 @@ public:
     //根据计算机名获取ip
     QString getIpByName(QString hostName);
 
-	//替换表格license_daily_usage中的license_id为新的license_id
+	//替换表格license_daily_usage中的license_id为新的host_name
 	void replaceLicenseIdInDailyUsage(const QString& oldHostName, const QString& newHostName);
-	//替换表格raw_logs中的license_id为新的license_id
+	//替换表格raw_logs中的license_id为新的host_name
 	void replaceLicenseIdInRawLogs(const QString& oldHostName, const QString& newHostName);
+	//替换表格raw_logs中的license_id为新的host_name
+	void replaceLicenseIdInClients(const QString& oldHostName, const QString& newHostName);
     //修改表头-这里主要是修改计算机名和ip所在列的名称
 	void updateDisplayName();
 

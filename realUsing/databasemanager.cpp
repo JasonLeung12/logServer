@@ -115,20 +115,29 @@ QString DatabaseManager::getIpByName(QString hostName)
     return ip;
 }
 
-//替换表格license_daily_usage中的license_id为新的license_id
+//替换表格license_daily_usage中的license_id为新的host_name
 void DatabaseManager::replaceLicenseIdInDailyUsage(const QString& oldHostName, const QString& newHostName)
 {
 	QSqlQuery q(m_db);
-	q.prepare("UPDATE license_daily_usage SET license_id = ? WHERE license_id = ?");
+	q.prepare("UPDATE license_daily_usage SET host_name = ? WHERE host_name = ?");
 	q.addBindValue(newHostName);
 	q.addBindValue(oldHostName);
     if (!q.exec()) qDebug() << q.lastError().text();
 }
-//替换表格raw_logs中的license_id为新的license_id
+//替换表格raw_logs中的license_id为新的host_name
 void DatabaseManager::replaceLicenseIdInRawLogs(const QString& oldHostName, const QString& newHostName)
 {
 	QSqlQuery q(m_db);
-	q.prepare("UPDATE raw_logs SET license_id = ? WHERE license_id = ?");
+	q.prepare("UPDATE raw_logs SET host_name = ? WHERE host_name = ?");
+	q.addBindValue(newHostName);
+	q.addBindValue(oldHostName);
+    if (!q.exec()) qDebug() << q.lastError().text();
+}
+//替换表格raw_logs中的license_id为新的host_name
+void DatabaseManager::replaceLicenseIdInClients(const QString& oldHostName, const QString& newHostName)
+{
+	QSqlQuery q(m_db);
+	q.prepare("UPDATE clients SET host_name = ? WHERE host_name = ?");
 	q.addBindValue(newHostName);
 	q.addBindValue(oldHostName);
     if (!q.exec()) qDebug() << q.lastError().text();
@@ -281,10 +290,10 @@ QList<QStringList> DatabaseManager::getExportData() {
 
     // 我们关联查询每日时长和每日并发判定结果
     // 这样导出的每一行都包含了：日期、License ID、有效时长、当天全员并发是否成功
-    QString sql = "SELECT a.date, a.license_id, a.hours, b.is_success "
+    QString sql = "SELECT a.date, a.host_name, a.hours, b.is_success "
                   "FROM license_daily_usage a "
                   "LEFT JOIN concurrency_stats b ON a.date = b.date "
-                  "ORDER BY a.date DESC, a.license_id ASC";
+                  "ORDER BY a.date DESC, a.host_name ASC";
 
     if (q.exec(sql)) {
         while (q.next()) {
@@ -328,7 +337,7 @@ QList<QStringList> DatabaseManager::getExportDataByTime(QDate startTime, QDate e
     QSqlQuery q(m_db);
     QDateTime startOperatorTime = startTime.startOfDay();
     QDateTime endOperatorTime = endTime.endOfDay();
-    q.prepare("SELECT a.license_id, a.time, a.op_name "
+    q.prepare("SELECT a.host_name, a.time, a.op_name "
               "FROM raw_logs a "
               "WHERE time >= ? AND time < ? AND type = 1 "
               "ORDER BY time ASC");
@@ -382,7 +391,7 @@ QList<ClientInfo> DatabaseManager::getAllHistoryClients()
 {
     QList<ClientInfo> list;
     QSqlQuery q(m_db);
-    if(q.exec("SELECT license_id, display_name FROM clients GROUP BY license_id")){
+    if(q.exec("SELECT host_name, host_ip FROM clients GROUP BY host_name")){
         while(q.next()){
             // 删除空格
             QString id = q.value(0).toString().trimmed(); 
@@ -424,7 +433,7 @@ double DatabaseManager::getTotalSystemHours(QDate start, QDate end) {
 
     QSqlQuery q(m_db);
     q.prepare("SELECT SUM(a.hours) FROM license_daily_usage a "
-              "INNER JOIN clients b ON a.license_id = b.license_id "
+              "INNER JOIN clients b ON a.host_name = b.host_name "
               "WHERE a.date BETWEEN ? AND ? "); 
 
     q.addBindValue(start.toString("yyyy-MM-dd"));
@@ -458,7 +467,7 @@ void DatabaseManager::recalculateDailyUsage(QDate dateStart, QDate dateEnd)
 
     {
         QSqlQuery q(m_db);
-        q.prepare("SELECT license_id, time FROM raw_logs WHERE type = 1");
+        q.prepare("SELECT host_name, time FROM raw_logs WHERE type = 1");
         if (!q.exec())
         {
             qDebug() << "DB Error (recalculateDailyUsage):" << q.lastError().text();
@@ -486,8 +495,8 @@ void DatabaseManager::recalculateDailyUsage(QDate dateStart, QDate dateEnd)
 
 
     QSqlQuery insertSql(m_db);
-    insertSql.prepare("INSERT INTO license_daily_usage (date, license_id, hours) VALUES (?, ?, ?) "
-                      "ON CONFLICT(date, license_id) DO UPDATE SET hours = ?");
+    insertSql.prepare("INSERT INTO license_daily_usage (date, host_name, hours) VALUES (?, ?, ?) "
+                      "ON CONFLICT(date, host_name) DO UPDATE SET hours = ?");
 
 
     bool transOk = m_db.transaction();

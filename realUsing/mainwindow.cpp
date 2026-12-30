@@ -28,8 +28,8 @@ MainWindow::MainWindow(QWidget *parent)
         QMessageBox::critical(this, QStringLiteral("错误"), QStringLiteral("无法初始化数据库，程序将退出"));
         return;
     }
-    QString iconPath = QCoreApplication::applicationDirPath() + "/HsCAEHX.ico";
-    //setWindowIcon(QIcon(iconPath));
+    QString iconPath = "HsCAEHX.ico";
+    setWindowIcon(QIcon(iconPath));
 
     DatabaseManager::instance()->syncWhitelistWithFile();
     DatabaseManager::instance()->updateDisplayName();
@@ -47,7 +47,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_idToRowMap.clear();
 
     for(const auto& client : allClients){
-        QString cid = client.hostIp.trimmed();
+        QString cid = client.hostName.trimmed();
         
         if(!m_idToRowMap.contains(cid)) {
             int row = durationTable->rowCount();
@@ -63,9 +63,6 @@ MainWindow::MainWindow(QWidget *parent)
             
             // 建立 IP 到行号的映射
             m_idToRowMap[cid] = row; 
-            
-            //从数据库恢复该 ID 今天的历史状态（图表A的绿条和图表B的蓝格子）
-            MonitorDataManager::instance()->loadHistoryToState(cid, QDate::currentDate());
         }
     }
     if (m_idToRowMap.size() != 0)
@@ -628,14 +625,14 @@ void MainWindow::loadHistoryDataToUI(const QDate &date) {
     
     while (i.hasNext()) {
         i.next();
-        QString licId = i.key(); 
+        QString hostName = i.key(); 
         int row = i.value(); 
 
         // 调用修改后的函数，一次性填充内存中的所有状态（A和B）
-        MonitorDataManager::instance()->loadHistoryToState(licId, date);
+        MonitorDataManager::instance()->loadHistoryToState(hostName, date);
         
         // 直接从内存状态里取数据来画图表 B
-        const auto& state = MonitorDataManager::instance()->getState(licId);
+        const auto& state = MonitorDataManager::instance()->getState(hostName);
         for (int col = 0; col < 48; ++col) {
             if (state.daySlots30m[col]) {
                 durationTable->item(row, col)->setBackground(QColor(0, 102, 204));

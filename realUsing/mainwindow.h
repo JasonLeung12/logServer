@@ -101,7 +101,7 @@ private:
 
     //TCP服务器
     LicenseMonitorServer* tcpServer;
-    //ip和图标B中该ip的行数，表示当前在界面上显示的客户端
+    //计算机名和图标B中该ip的行数，表示当前在界面上显示的客户端
     QMap<QString, int> m_idToRowMap; 
     QSystemTrayIcon *m_trayIcon;
     QMenu *m_trayMenu;

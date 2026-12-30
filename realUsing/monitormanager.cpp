@@ -36,39 +36,44 @@ void MonitorDataManager::handleHeartbeat(QString hostName, const QString& hostIp
     hostName = hostName.trimmed();
     if (hostName.isEmpty()) return;
 
-    // 如果是全新的 ID（或服务器重启后首次看到该 ID）
-    if (!m_licenseMap.contains(hostName)) {
-        LicenseRuntimeState newState;
-        newState.hostName = hostName;
-        newState.hostIp = hostIp;
-        m_licenseMap[hostName] = newState;
+    // 如果是全新的 ID（或服务器重启后首次看到该 ID），即计算机名和ip都未出现过
+    for (auto& pair : m_licenseMap)
+    {
+        if (pair.hostName != hostName && pair.hostIp != hostIp)
+        {
+            LicenseRuntimeState newState;
+            newState.hostName = hostName;
+            newState.hostIp = hostIp;
+            m_licenseMap[hostName] = newState;
 
-        // 在服务器重启时，加载连接该客户端今日的历史数据
-        //将新接入的客户端对应的state进行初始化，避免出现脏数据
-        loadHistoryToState(hostName, QDate::currentDate());
+            // 在服务器重启时，加载连接该客户端今日的历史数据
+            //将新接入的客户端对应的state进行初始化，避免出现脏数据
+            loadHistoryToState(hostName, QDate::currentDate());
 
-        // 写入数据库 clients 表并通知 UI 增加行
-        DatabaseManager::instance()->updateClientName(hostName, hostIp);
-        emit clientAdded(hostName, hostIp);
+            // 写入数据库 clients 表并通知 UI 增加行
+            DatabaseManager::instance()->updateClientName(hostName, hostIp);
+            emit clientAdded(hostName, hostIp);
+        }
     }
 
     // 无论是否是新 ID，都要更新最新的显示名称（应对 IP 变化）
-    LicenseRuntimeState& state = m_licenseMap[hostName];
-    if (state.hostIp != hostIp) {
-        state.hostIp = hostIp;
-        // 如果 IP 变了，同步更新数据库记录和 UI 列表显示
-        DatabaseManager::instance()->updateClientName(hostName, hostIp);
-    }
-    //更改计算机名
-    for(auto& pair : m_licenseMap) {
-        if(pair.hostIp == hostIp && pair.hostName != hostName) {
-            DatabaseManager::instance()->updateClientName(hostName, hostIp);
-            DatabaseManager::instance()->replaceLicenseIdInDailyUsage(pair.hostName, hostName);
-            DatabaseManager::instance()->replaceLicenseIdInRawLogs(pair.hostName, hostName);
-            pair.hostName = hostName;
+    // 修改m_licenseMap中的Ip名
+    LicenseRuntimeState& state = m_licenseMap.first();
+    for (auto it = m_licenseMap.begin(); it != m_licenseMap.end(); it++)
+    {
+        // 计算机名未变，修改了ip
+        if (it.key() == hostName && it.value().hostIp != hostIp)
+        {
+            state = m_licenseMap[hostName];
             break;
         }
-	}
+        //修改了计算机名，ip未变
+        else if (it.key() != hostName && it.value().hostIp == hostIp)
+        {
+            state = m_licenseMap[it.key()];
+            break;
+        }
+    }
 
     qint64 now = QDateTime::currentSecsSinceEpoch();
     state.lastHeartbeatTime = now;
@@ -89,7 +94,7 @@ void MonitorDataManager::handleHeartbeat(QString hostName, const QString& hostIp
     }
 
     // 记录心跳到数据库，保证历史溯源准确
-    DatabaseManager::instance()->logEvent(hostName, 0, "Heartbeat");
+    DatabaseManager::instance()->logEvent(state.hostName, 0, "Heartbeat");
     //通知 UI 刷新图表A和图表B
     emit dataChanged();
 }
@@ -99,21 +104,39 @@ void MonitorDataManager::handleOperation(QString hostName, const QString& hostIp
     QDateTime nowDt = QDateTime::currentDateTime();
     qint64 nowSecs = QDateTime::currentSecsSinceEpoch();
     
-    if (!m_licenseMap.contains(hostName)) {
-        LicenseRuntimeState newState;
-        newState.hostName = hostName;
-        newState.hostIp = hostIp;
-        m_licenseMap[hostName] = newState;
+    for (auto& pair : m_licenseMap)
+    {
+        if (pair.hostName != hostName && pair.hostIp != hostIp)
+        {
+            LicenseRuntimeState newState;
+            newState.hostName = hostName;
+            newState.hostIp = hostIp;
+            m_licenseMap[hostName] = newState;
 
-        // 写入数据库 clients 表
-        DatabaseManager::instance()->updateClientName(hostName, hostIp);
+            // 写入数据库 clients 表
+            DatabaseManager::instance()->updateClientName(hostName, hostIp);
 
-        loadHistoryToState(hostName, QDate::currentDate());
-        emit clientAdded(hostName, hostIp);
+            loadHistoryToState(hostName, QDate::currentDate());
+            emit clientAdded(hostName, hostIp);
+        }
     }
     SystemLogger::instance()->logMessage(QString(QStringLiteral("接收到IP地址为:%1的关键操作: %2")).arg(hostIp).arg(opName));
-    LicenseRuntimeState &state = m_licenseMap[hostName];
-    //state.displayName = name;
+    LicenseRuntimeState &state = m_licenseMap.first();
+    for (auto it = m_licenseMap.begin(); it != m_licenseMap.end(); it++)
+    {
+        // 计算机名未变，修改了ip
+        if (it.key() == hostName && it.value().hostIp != hostIp)
+        {
+            state = m_licenseMap[hostName];
+            break;
+        }
+        //修改了计算机名，ip未变
+        else if (it.key() != hostName && it.value().hostIp == hostIp)
+        {
+            state = m_licenseMap[it.key()];
+            break;
+        }
+    }
     state.lastHeartbeatTime = nowSecs;
 
     state.current2hOps.append({nowSecs, opName});
@@ -142,7 +165,7 @@ void MonitorDataManager::handleOperation(QString hostName, const QString& hostIp
         }
     }
 
-    DatabaseManager::instance()->logEvent(hostName, 1, opName);
+    DatabaseManager::instance()->logEvent(state.hostName, 1, opName);
     //通知 UI 刷新图表A和图表B
     emit dataChanged(); 
 }
