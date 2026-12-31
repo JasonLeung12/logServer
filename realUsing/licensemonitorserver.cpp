@@ -201,10 +201,10 @@ void LicenseMonitorServer::processPacket(QTcpSocket* socket, const QByteArray& d
     if (doc.isNull()) return;
      
     QJsonObject obj = doc.object();
-    QString licId = obj["license_id"].toString().trimmed(); // 获取计算机名
-    if (licId.isEmpty()) return;
-    QString clientIp = socket->peerAddress().toString();
-    if (clientIp.startsWith("::ffff:")) clientIp = clientIp.mid(7);
+    QString hostName = obj["license_id"].toString().trimmed(); // 获取计算机名
+    if (hostName.isEmpty()) return;
+    QString hostIp = socket->peerAddress().toString();
+    if (hostIp.startsWith("::ffff:")) hostIp = hostIp.mid(7);
 
     QMutexLocker locker(&m_mutex);
     if (!m_socketToLicenseMap.contains(socket))
@@ -215,36 +215,36 @@ void LicenseMonitorServer::processPacket(QTcpSocket* socket, const QByteArray& d
             uniqueIds.insert(value);
         }
 
-        if (!uniqueIds.contains(licId)) {
+        if (!uniqueIds.contains(hostName)) {
             int limit = DatabaseManager::instance()->getPurchasedCount();
             if (uniqueIds.size() >= limit) {
                 SystemLogger::instance()->logMessage(QString(QStringLiteral("拒绝 ID:%1 | 授权已满"))
-                    .arg(licId));
+                    .arg(hostName));
                 m_buffers.remove(socket);
                 socket->disconnectFromHost();
                 return;
             }
         }
 
-        m_socketToLicenseMap[socket] = licId;
+        m_socketToLicenseMap[socket] = hostName;
         SystemLogger::instance()->logMessage(
-            QString(QStringLiteral("客户端上线 | ID: %1 | IP: %2")).arg(licId).arg(clientIp)
+            QString(QStringLiteral("客户端上线 | ID: %1 | IP: %2")).arg(hostName).arg(hostIp)
         );
     }
     else
     {
-        m_socketToLicenseMap[socket] = licId;
+        m_socketToLicenseMap[socket] = hostName;
     }
 	locker.unlock();
 
     // 后续分发信号
     int type = obj["type"].toInt();
     if (type == static_cast<int>(MsgType::HeartBeat)) {
-        emit heartBeatReceived(licId, clientIp);
+        emit heartBeatReceived(hostName, hostIp);
     }
     else if (type == static_cast<int>(MsgType::KeyOperation)) {
         QString opName = obj["op_name"].toString();
-        emit operationReceived(licId, clientIp, opName);
+        emit operationReceived(hostName, hostIp, opName);
     }
 }
 
@@ -287,24 +287,24 @@ void LicenseMonitorServer::onDisconnected(){
     QTcpSocket* socket = qobject_cast<QTcpSocket*>(sender());
     if(!socket) return;
 
-    QString clientIp = socket->peerAddress().toString();
-    if(clientIp.startsWith("::ffff:")) clientIp = clientIp.mid(7);
+    QString hostIp = socket->peerAddress().toString();
+    if(hostIp.startsWith("::ffff:")) hostIp = hostIp.mid(7);
 
-    QString licId = m_socketToLicenseMap.value(socket, "");
+    QString hostName = m_socketToLicenseMap.value(socket, "");
     
     // 只有在白名单映射表里存在的（即通过了之前包拦截的），才打印断开日志
-    if(!licId.isEmpty()) {
+    if(!hostName.isEmpty()) {
 
         m_socketToLicenseMap.remove(socket);
     }
 
     m_buffers.remove(socket);
 
-    bool stillHasOtherProcess = m_socketToLicenseMap.values().contains(licId);
-    if (!licId.isEmpty() && !stillHasOtherProcess) {
-        emit clientStatusChanged(licId, false);
+    bool stillHasOtherProcess = m_socketToLicenseMap.values().contains(hostName);
+    if (!hostName.isEmpty() && !stillHasOtherProcess) {
+        emit clientStatusChanged(hostName, hostIp, false);
         SystemLogger::instance()->logMessage(QString(QStringLiteral("客户端断开连接 | ID: %1 | IP: %2"))
-            .arg(licId).arg(clientIp));
+            .arg(hostName).arg(hostIp));
     }
     socket->deleteLater();
 }

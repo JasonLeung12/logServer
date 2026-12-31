@@ -27,11 +27,11 @@ public:
 
 signals:
     //通知：收到心跳包
-    void heartBeatReceived(QString licenseId, QString hostName);
+    void heartBeatReceived(QString hostName, QString hostIp);
     //通知：收到关键操作
-    void operationReceived(QString licenseId, QString hostName, QString opName);
+    void operationReceived(QString hostName, QString hostIp, QString opName);
     //客户端连接/断开信号
-    void clientStatusChanged(QString licenseId, bool onLine);
+    void clientStatusChanged(QString hostName, QString hostIp, bool onLine);
 
 protected:
     //处理新来的连接

@@ -426,9 +426,9 @@ void MainWindow::initSignalsSlot()
     connect(buttonOperatorExport, &QPushButton::clicked, this, &MainWindow::on_buttonOperatorExport_clicked);
     // 连接服务器的断开信号到逻辑层的下线处理
     connect(tcpServer, &LicenseMonitorServer::clientStatusChanged, 
-            MonitorDataManager::instance(), [this](QString id, bool online){
+            MonitorDataManager::instance(), [this](QString hostName, QString hostIp, bool online){
         if(!online) {
-            MonitorDataManager::instance()->handleClientOffline(id);
+            MonitorDataManager::instance()->handleClientOffline(hostName, hostIp);
         }
     });
     connect(MonitorDataManager::instance(), &MonitorDataManager::kpiUpdated, this, [this]() {

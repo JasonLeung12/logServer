@@ -83,6 +83,7 @@ bool DatabaseManager::initDb(const QString& dbName)
 
 QString DatabaseManager::getNameByIp(QString hostIp)
 {
+	if (!m_db.isOpen())  return QString();
     QSqlQuery q(m_db);
     q.prepare("SELECT host_name FROM clients WHERE host_ip = ?");
 
@@ -95,11 +96,16 @@ QString DatabaseManager::getNameByIp(QString hostIp)
             name = q.value(0).toString();
         }
     }
+    else
+    {
+        qDebug() << "DB Error (getNameByIp):" << q.lastError().text();
+    }
     return name;
 }
 
 QString DatabaseManager::getIpByName(QString hostName)
 {
+    if (!m_db.isOpen())  return;
     QSqlQuery q(m_db);
     q.prepare("SELECT host_ip FROM clients WHERE host_name = ?");
 
@@ -112,12 +118,17 @@ QString DatabaseManager::getIpByName(QString hostName)
             ip = q.value(0).toString();
         }
     }
+    else
+    {
+		qDebug() << "DB Error (getIpByName):" << q.lastError().text();
+    }
     return ip;
 }
 
 //替换表格license_daily_usage中的license_id为新的host_name
 void DatabaseManager::replaceLicenseIdInDailyUsage(const QString& oldHostName, const QString& newHostName)
 {
+    if (!m_db.isOpen())  return;
 	QSqlQuery q(m_db);
 	q.prepare("UPDATE license_daily_usage SET host_name = ? WHERE host_name = ?");
 	q.addBindValue(newHostName);
@@ -127,6 +138,7 @@ void DatabaseManager::replaceLicenseIdInDailyUsage(const QString& oldHostName, c
 //替换表格raw_logs中的license_id为新的host_name
 void DatabaseManager::replaceLicenseIdInRawLogs(const QString& oldHostName, const QString& newHostName)
 {
+    if (!m_db.isOpen())  return;
 	QSqlQuery q(m_db);
 	q.prepare("UPDATE raw_logs SET host_name = ? WHERE host_name = ?");
 	q.addBindValue(newHostName);
@@ -136,6 +148,7 @@ void DatabaseManager::replaceLicenseIdInRawLogs(const QString& oldHostName, cons
 //替换表格raw_logs中的license_id为新的host_name
 void DatabaseManager::replaceLicenseIdInClients(const QString& oldHostName, const QString& newHostName)
 {
+    if (!m_db.isOpen())  return;
 	QSqlQuery q(m_db);
 	q.prepare("UPDATE clients SET host_name = ? WHERE host_name = ?");
 	q.addBindValue(newHostName);
@@ -276,15 +289,19 @@ void DatabaseManager::addEffectiveTime(QString hostName, QDate date, double hour
 }
 
 void DatabaseManager::saveConcurrencyVerdict(QDate date, bool success){
+    if (!m_db.isOpen())  return;
     QSqlQuery q(m_db);
     q.prepare("INSERT OR REPLACE INTO concurrency_stats (date, is_success) VALUES (?, ?)");
     q.addBindValue(date.toString("yyyy-MM-dd"));
     q.addBindValue(success);
-    q.exec();
+    if(!q.exec()){
+        qDebug() << "DB Error (saveConcurrencyVerdict):" << q.lastError().text();
+    }
 }
 
 // 获取所有 License 的导出统计数据
 QList<QStringList> DatabaseManager::getExportData() {
+	if (!m_db.isOpen())  return QList<QStringList>();
     QList<QStringList> data;
     QSqlQuery q(m_db);
 
@@ -304,11 +321,14 @@ QList<QStringList> DatabaseManager::getExportData() {
             row << (q.value(3).toBool() ? QStringLiteral("是") : QStringLiteral("否")); // 是否满足并发达标
             data.append(row);
         }
+    } else {
+        qDebug() << "DB Error (getExportData):" << q.lastError().text();
     }
     return data;
 }
 
 QList<QStringList> DatabaseManager::getExportDataByIpTime(QString hostName, QDate startTime, QDate endTime) {
+	if (!m_db.isOpen())  return QList<QStringList>();
     QList<QStringList> data;
     QSqlQuery q(m_db);
     QDateTime startOperatorTime = startTime.startOfDay();
@@ -330,9 +350,14 @@ QList<QStringList> DatabaseManager::getExportDataByIpTime(QString hostName, QDat
             data.append(row);
         }
     }
+    else
+    {
+        qDebug() << "DB Error (raw_logs):" << q.lastError().text();
+    }
     return data;
 }
 QList<QStringList> DatabaseManager::getExportDataByTime(QDate startTime, QDate endTime) {
+	if (!m_db.isOpen())  return QList<QStringList>();
     QList<QStringList> data;
     QSqlQuery q(m_db);
     QDateTime startOperatorTime = startTime.startOfDay();
@@ -352,10 +377,13 @@ QList<QStringList> DatabaseManager::getExportDataByTime(QDate startTime, QDate e
             row << q.value(2).toString(); // 操作名称
             data.append(row);
         }
-    }
+    } else {
+        qDebug() << "DB Error (raw_logs):" << q.lastError().text();
+	}
     return data;
 }
 double DatabaseManager::getExportTimeDataByIpTime(QString hostName, QDate startTime, QDate endTime) {
+    if (!m_db.isOpen())  return 0.0;
     double data = 0;
     QSqlQuery q(m_db);
     QDateTime startOperatorTime = startTime.startOfDay();
@@ -374,12 +402,17 @@ double DatabaseManager::getExportTimeDataByIpTime(QString hostName, QDate startT
             data += q.value(2).toDouble();
         }
     }
+    else
+    {
+        qDebug() << "DB Error (license_daily_usage):" << q.lastError().text();
+	}
     return data;
 }
 
 
 void DatabaseManager::updateClientName(QString hostName, const QString& hostIp)
 {
+    if (!m_db.isOpen())  return;
     QSqlQuery q(m_db);
     q.prepare("INSERT OR REPLACE INTO clients (host_name, host_ip) VALUES (?, ?)");
     q.addBindValue(hostName);
@@ -389,6 +422,7 @@ void DatabaseManager::updateClientName(QString hostName, const QString& hostIp)
 
 QList<ClientInfo> DatabaseManager::getAllHistoryClients()
 {
+	if (!m_db.isOpen())  return QList<ClientInfo>();
     QList<ClientInfo> list;
     QSqlQuery q(m_db);
     if(q.exec("SELECT host_name, host_ip FROM clients GROUP BY host_name")){
@@ -398,10 +432,15 @@ QList<ClientInfo> DatabaseManager::getAllHistoryClients()
             list.append({id, q.value(1).toString().trimmed()});
         }
     }
+    else
+    {
+		qDebug() << "DB Error (getAllHistoryClients):" << q.lastError().text();
+    }
     return list;
 }
 
 QList<RawLogs> DatabaseManager::getLogsByDate(QString hostName, QDate date) {
+	if (!m_db.isOpen())  return QList<RawLogs>();
     QList<RawLogs> logs;
     QSqlQuery q(m_db);
     
@@ -455,6 +494,10 @@ bool DatabaseManager::isDateActive(QDate date)
     if (q.exec() && q.next())
     {
         return q.value(0).toBool();
+    }
+    else
+    {
+        qDebug() << "DB Error (isDateActive):" << q.lastError().text();
     }
     return false;
 }

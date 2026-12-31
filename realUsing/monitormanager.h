@@ -60,7 +60,7 @@ public:
     const LicenseRuntimeState& getState(QString hostName) { return m_licenseMap[hostName]; }
 
     //下线处理
-    void handleClientOffline(QString hostName);
+    void handleClientOffline(QString hostName, QString hostIp);
     //加载某天的历史数据
     void loadHistoryToState(QString hostName, QDate date);
 

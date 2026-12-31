@@ -32,48 +32,29 @@ void MonitorDataManager::initDatas(const QList<ClientInfo>& clients) {
 }
 
 // 处理心跳：驱动图表A绿条生长
+// 先遍历确认是否修改了计算机名或者ip，如果没有修改，则是新的客户端，那么就需要创建一个新的LicenseRuntimeState
+// 根据操作的时间来延长在线条或者创建一个新的在线条
 void MonitorDataManager::handleHeartbeat(QString hostName, const QString& hostIp) {
     hostName = hostName.trimmed();
     if (hostName.isEmpty()) return;
+    // 如果是全新的 ID（或服务器重启后首次看到该 ID）
+    if (!m_licenseMap.contains(hostName)) {
+        LicenseRuntimeState newState;
+        newState.hostName = hostName;
+        newState.hostIp = hostIp;
+        m_licenseMap[hostName] = newState;
 
-    // 如果是全新的 ID（或服务器重启后首次看到该 ID），即计算机名和ip都未出现过
-    for (auto& pair : m_licenseMap)
-    {
-        if (pair.hostName != hostName && pair.hostIp != hostIp)
-        {
-            LicenseRuntimeState newState;
-            newState.hostName = hostName;
-            newState.hostIp = hostIp;
-            m_licenseMap[hostName] = newState;
+        // 在服务器重启时，加载连接该客户端今日的历史数据
+        //将新接入的客户端对应的state进行初始化，避免出现脏数据
+        loadHistoryToState(hostName, QDate::currentDate());
 
-            // 在服务器重启时，加载连接该客户端今日的历史数据
-            //将新接入的客户端对应的state进行初始化，避免出现脏数据
-            loadHistoryToState(hostName, QDate::currentDate());
-
-            // 写入数据库 clients 表并通知 UI 增加行
-            DatabaseManager::instance()->updateClientName(hostName, hostIp);
-            emit clientAdded(hostName, hostIp);
-        }
+        // 写入数据库 clients 表并通知 UI 增加行
+        DatabaseManager::instance()->updateClientName(hostName, hostIp);
+        emit clientAdded(hostName, hostIp);
     }
 
     // 无论是否是新 ID，都要更新最新的显示名称（应对 IP 变化）
-    // 修改m_licenseMap中的Ip名
-    LicenseRuntimeState& state = m_licenseMap.first();
-    for (auto it = m_licenseMap.begin(); it != m_licenseMap.end(); it++)
-    {
-        // 计算机名未变，修改了ip
-        if (it.key() == hostName && it.value().hostIp != hostIp)
-        {
-            state = m_licenseMap[hostName];
-            break;
-        }
-        //修改了计算机名，ip未变
-        else if (it.key() != hostName && it.value().hostIp == hostIp)
-        {
-            state = m_licenseMap[it.key()];
-            break;
-        }
-    }
+    LicenseRuntimeState& state = m_licenseMap[hostName];
 
     qint64 now = QDateTime::currentSecsSinceEpoch();
     state.lastHeartbeatTime = now;
@@ -94,7 +75,7 @@ void MonitorDataManager::handleHeartbeat(QString hostName, const QString& hostIp
     }
 
     // 记录心跳到数据库，保证历史溯源准确
-    DatabaseManager::instance()->logEvent(state.hostName, 0, "Heartbeat");
+    DatabaseManager::instance()->logEvent(hostName, 0, "Heartbeat");
     //通知 UI 刷新图表A和图表B
     emit dataChanged();
 }
@@ -104,43 +85,24 @@ void MonitorDataManager::handleOperation(QString hostName, const QString& hostIp
     QDateTime nowDt = QDateTime::currentDateTime();
     qint64 nowSecs = QDateTime::currentSecsSinceEpoch();
     
-    for (auto& pair : m_licenseMap)
-    {
-        if (pair.hostName != hostName && pair.hostIp != hostIp)
-        {
-            LicenseRuntimeState newState;
-            newState.hostName = hostName;
-            newState.hostIp = hostIp;
-            m_licenseMap[hostName] = newState;
+    if (!m_licenseMap.contains(hostName)) {
+        LicenseRuntimeState newState;
+        newState.hostName = hostName;
+        newState.hostIp = hostIp;
+        m_licenseMap[hostName] = newState;
 
-            // 写入数据库 clients 表
-            DatabaseManager::instance()->updateClientName(hostName, hostIp);
+        // 写入数据库 clients 表
+        DatabaseManager::instance()->updateClientName(hostName, hostIp);
 
-            loadHistoryToState(hostName, QDate::currentDate());
-            emit clientAdded(hostName, hostIp);
-        }
+        loadHistoryToState(hostName, QDate::currentDate());
+        emit clientAdded(hostName, hostIp);
     }
     SystemLogger::instance()->logMessage(QString(QStringLiteral("接收到IP地址为:%1的关键操作: %2")).arg(hostIp).arg(opName));
-    LicenseRuntimeState &state = m_licenseMap.first();
-    for (auto it = m_licenseMap.begin(); it != m_licenseMap.end(); it++)
-    {
-        // 计算机名未变，修改了ip
-        if (it.key() == hostName && it.value().hostIp != hostIp)
-        {
-            state = m_licenseMap[hostName];
-            break;
-        }
-        //修改了计算机名，ip未变
-        else if (it.key() != hostName && it.value().hostIp == hostIp)
-        {
-            state = m_licenseMap[it.key()];
-            break;
-        }
-    }
+   
+    LicenseRuntimeState& state = m_licenseMap[hostName];
     state.lastHeartbeatTime = nowSecs;
-
     state.current2hOps.append({nowSecs, opName});
-    if(state.current2hOps.size() > 1000) state.current2hOps.removeFirst();
+
 
     int slot = (nowDt.time().hour() * 60 + nowDt.time().minute()) / 30;
     if (slot >= 0 && slot < 48) {
@@ -150,7 +112,7 @@ void MonitorDataManager::handleOperation(QString hostName, const QString& hostIp
         }
     }
 
-    if (!state.isOnline) 
+    if (!state.isOnline)
     {
         state.isOnline = true;
         OnlineInterval interval;
@@ -165,11 +127,14 @@ void MonitorDataManager::handleOperation(QString hostName, const QString& hostIp
         }
     }
 
-    DatabaseManager::instance()->logEvent(state.hostName, 1, opName);
+    DatabaseManager::instance()->logEvent(hostName, 1, opName);
     //通知 UI 刷新图表A和图表B
     emit dataChanged(); 
 }
-
+//每秒轮询-作用:
+//1、当前客户端是否掉线，若掉线，则需要修改图表A和图表B
+//2、日期变更，如果日期变更了，那么需要清理图表A和图表B的内存，便于开始记录新的一天的数据
+//3、判断今日是否是活跃日
 void MonitorDataManager::onOneSecondTimer() {
     qint64 now = QDateTime::currentSecsSinceEpoch();
     QDate today = QDate::currentDate();
@@ -199,6 +164,7 @@ void MonitorDataManager::onOneSecondTimer() {
             LicenseRuntimeState& state = it.value();
             state.current2hIntervals.clear();
             state.current2hOps.clear();
+            state.isOnline = false;
             for (int i = 0; i < 48; i++)
             {
                 state.daySlots30m[i] = false;
@@ -278,6 +244,7 @@ bool MonitorDataManager::checkConcurrencyLogic() {
     //统计活跃的客户端同时达到 N 的累积时长
     qint64 totalActiveConcurrentSecs = 0;
     int currentActiveCount = 0;
+	if (events.isEmpty()) return false;
     qint64 lastEventTime = events.first().time;
     for (int i = 0; i < events.size(); ++i) {
         qint64 currentTime = events[i].time;
@@ -291,13 +258,15 @@ bool MonitorDataManager::checkConcurrencyLogic() {
 
     return (totalActiveConcurrentSecs >= 600);
 }
-
-void MonitorDataManager::handleClientOffline(QString hostName) {
+//下线的客户端：状态改变/修改在线时间
+void MonitorDataManager::handleClientOffline(QString hostName, QString hostIp) {
     if (m_licenseMap.contains(hostName)) {
-        m_licenseMap[hostName].isOnline = false;
+        LicenseRuntimeState& state = m_licenseMap[hostName];
+		if (!state.isOnline) return; // 已经是离线状态，无需重复处理
+        state.isOnline = false;
         // 记录最后一次在线的时间点，防止绿条无限延伸
-        if (!m_licenseMap[hostName].current2hIntervals.isEmpty()) {
-            m_licenseMap[hostName].current2hIntervals.last().endTime = QDateTime::currentSecsSinceEpoch();
+        if (!state.current2hIntervals.isEmpty() && QDateTime::currentSecsSinceEpoch() - state.lastHeartbeatTime <= 60) {
+            state.current2hIntervals.last().endTime = QDateTime::currentSecsSinceEpoch();
         }
         emit dataChanged(); // 触发 UI 刷新，关掉绿灯
     }
@@ -386,7 +355,7 @@ void MonitorDataManager::auditDayConcurrency(QDate date) {
         OnlineInterval curInt = { logs.first().time, logs.first().time + 1  };
 		if (logs.first().type == 1) dayData[c.hostName].opTimes.append(logs.first().time);
         for (int i =  1; i < logs.size(); ++i) {
-            if (logs[i].time - curInt.endTime <= 70) {
+            if (logs[i].time - curInt.endTime <= 60) {
                 curInt.endTime = logs[i].time;
             }
             else {
@@ -402,7 +371,7 @@ void MonitorDataManager::auditDayConcurrency(QDate date) {
     // 以5分钟为步进，滑动 2 小时窗口
     QDateTime startPoint(date, QTime(0, 0));
 	qint64 dayEndSecs = QDateTime(date.addDays(1), QTime(0, 0)).toSecsSinceEpoch();
-    while (startPoint.addSecs(7200).date() == date) {
+    while (startPoint.addSecs(7200).toSecsSinceEpoch() <= dayEndSecs) {
         qint64 winStart = startPoint.toSecsSinceEpoch();
         qint64 winEnd = qMin(winStart + 7200, dayEndSecs);
 
@@ -416,12 +385,16 @@ void MonitorDataManager::auditDayConcurrency(QDate date) {
             }
         }
 
-        if (qualifiedIds.size() < N)    return;
+        if (qualifiedIds.size() < N)
+        {
+            startPoint = startPoint.addSecs(300); // 步进 5 分钟继续扫描
+            continue;
+        }
 
         struct TimeEvent { qint64 time; int type; };
         QVector<TimeEvent> events;
         for (const auto& id : clients) {
-            for (const auto& interval : dayData[id.hostIp].intervals) {
+            for (const auto& interval : dayData[id.hostName].intervals) {
                 qint64 s = qMax(interval.startTime, winStart);
                 qint64 e = qMin(interval.endTime, winEnd);
                 if (e > s) {
@@ -438,6 +411,10 @@ void MonitorDataManager::auditDayConcurrency(QDate date) {
 
         qint64 totalOverlapSecs = 0;
         int currentActiveOnline = 0;
+        if(events.isEmpty()) {
+            startPoint = startPoint.addSecs(300); // 步进 5 分钟继续扫描
+            continue;
+		}
         qint64 lastEventTime = events.first().time;
         for (int i = 0; i < events.size(); ++i) {
             qint64 currentTime = events[i].time;
